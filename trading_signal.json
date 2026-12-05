@@ -166,9 +166,9 @@
     ]
   },
   "disclaimer": "Paper-trading research only. This report does not place live orders.",
-  "generated_at": "2026-12-05T23:12:11+00:00",
+  "generated_at": "2026-12-05T23:22:11+00:00",
   "live_orders_enabled": false,
-  "market_data_at": "2026-12-05T23:12:15+00:00",
+  "market_data_at": "2026-12-05T23:22:15+00:00",
   "mode": "paper_research_only",
   "schema_version": 1,
   "summary": {
@@ -412,22 +412,22 @@
         {
           "action": "BUY_YES",
           "approved": false,
-          "ask": 0.99,
-          "bid": 0.98,
+          "ask": 1.0,
+          "bid": 0.99,
           "decision": "NO_TRADE",
-          "edge": -0.0791,
-          "edge_lcb": -0.3772,
+          "edge": -0.079,
+          "edge_lcb": -0.3771,
           "ensemble_probability": 0.9677,
           "expected_profit": -0.0,
           "intraday_probability": 0.8342,
           "label": "60\u00b0 to 61\u00b0",
-          "market_probability": 0.9899,
+          "market_probability": 0.99,
           "model_probability": 0.7928,
-          "probability": 0.9209,
-          "probability_lcb": 0.6228,
+          "probability": 0.921,
+          "probability_lcb": 0.6229,
           "reasons": [
             "forecast source spread 12.7F exceeds max 7.3F; point blend is unreliable",
-            "YES price 0.99 outside favorite band [0.70, 0.97]; documented post-fee edge concentrates on high-probability favorites",
+            "YES ask is not tradeable",
             "all-in cost 1.00 meets or exceeds the $1 contract payout",
             "edge -0.079 below min 0.012",
             "lower-bound edge -0.377 below min 0.000",
@@ -441,38 +441,6 @@
           "spread": 0.01,
           "ticker": "KXHIGHTSFO-26DEC05-B60.5",
           "trade_quality_score": 37.7
-        },
-        {
-          "action": "BUY_NO",
-          "approved": false,
-          "ask": 0.02,
-          "bid": 0.01,
-          "decision": "NO_TRADE",
-          "edge": 0.0491,
-          "edge_lcb": -0.03,
-          "ensemble_probability": 0.0323,
-          "expected_profit": 0.0,
-          "intraday_probability": 0.1658,
-          "label": "60\u00b0 to 61\u00b0",
-          "market_probability": 0.0101,
-          "model_probability": 0.2072,
-          "probability": 0.0791,
-          "probability_lcb": 0.0,
-          "reasons": [
-            "forecast source spread 12.7F exceeds max 7.3F; point blend is unreliable",
-            "NO price 0.02 outside favorite band [0.70, 0.97]; documented post-fee edge concentrates on high-probability favorites",
-            "spread 0.01 is 50% of NO ask 0.02; exit would start beyond the 35% stop band",
-            "lower-bound edge -0.030 below min 0.000",
-            "1c/2c tail requires exceptional support (NO): p_lcb 0.000<0.090, edge_lcb -0.030<0.030, model/market gap 0.197>0.080, ensemble p 0.032<0.080"
-          ],
-          "recommended_contracts": 0.0,
-          "recommended_spend": 0.0,
-          "remaining_heat_risk": 0.3173,
-          "residual_probability": 0.5184,
-          "side": "NO",
-          "spread": 0.01,
-          "ticker": "KXHIGHTSFO-26DEC05-B60.5",
-          "trade_quality_score": 33.2
         },
         {
           "action": "BUY_YES",
@@ -551,6 +519,40 @@
           "trade_quality_score": 24.8
         },
         {
+          "action": "BUY_NO",
+          "approved": false,
+          "ask": 0.01,
+          "bid": 0.0,
+          "decision": "NO_TRADE",
+          "edge": 0.059,
+          "edge_lcb": -0.02,
+          "ensemble_probability": 0.0323,
+          "expected_profit": 0.0,
+          "intraday_probability": 0.1658,
+          "label": "60\u00b0 to 61\u00b0",
+          "market_probability": 0.01,
+          "model_probability": 0.2072,
+          "probability": 0.079,
+          "probability_lcb": 0.0,
+          "reasons": [
+            "forecast source spread 12.7F exceeds max 7.3F; point blend is unreliable",
+            "NO bid 0.00 below min 0.01; no exit support",
+            "NO bid size 0.00 below min 1.00",
+            "NO price 0.01 outside favorite band [0.70, 0.97]; documented post-fee edge concentrates on high-probability favorites",
+            "spread 0.01 is 100% of NO ask 0.01; exit would start beyond the 35% stop band",
+            "lower-bound edge -0.020 below min 0.000",
+            "1c/2c tail requires exceptional support (NO): bid 0.00<0.01, bid size 0.00<10.00, p_lcb 0.000<0.090, edge_lcb -0.020<0.030, model/market gap 0.197>0.080, ensemble p 0.032<0.080"
+          ],
+          "recommended_contracts": 0.0,
+          "recommended_spend": 0.0,
+          "remaining_heat_risk": 0.3173,
+          "residual_probability": 0.5184,
+          "side": "NO",
+          "spread": 0.01,
+          "ticker": "KXHIGHTSFO-26DEC05-B60.5",
+          "trade_quality_score": 20.6
+        },
+        {
           "action": "BUY_YES",
           "approved": false,
           "ask": 0.01,
@@ -583,7 +585,7 @@
           "side": "YES",
           "spread": 0.01,
           "ticker": "KXHIGHTSFO-26DEC05-B62.5",
-          "trade_quality_score": 19.9
+          "trade_quality_score": 19.8
         },
         {
           "action": "BUY_YES",
@@ -707,63 +709,63 @@
         "distribution": [
           {
             "center_f": 54.5,
-            "implied_probability": 0.0098,
+            "implied_probability": 0.0096,
             "label": "55\u00b0 or below",
             "model_probability": 0.0,
             "ticker": "KXHIGHTSFO-26DEC05-T56"
           },
           {
             "center_f": 56.5,
-            "implied_probability": 0.0098,
+            "implied_probability": 0.0096,
             "label": "56\u00b0 to 57\u00b0",
             "model_probability": 0.0,
             "ticker": "KXHIGHTSFO-26DEC05-B56.5"
           },
           {
             "center_f": 58.5,
-            "implied_probability": 0.0098,
+            "implied_probability": 0.0096,
             "label": "58\u00b0 to 59\u00b0",
             "model_probability": 0.0008,
             "ticker": "KXHIGHTSFO-26DEC05-B58.5"
           },
           {
             "center_f": 60.5,
-            "implied_probability": 0.951,
+            "implied_probability": 0.9519,
             "label": "60\u00b0 to 61\u00b0",
             "model_probability": 0.7928,
             "ticker": "KXHIGHTSFO-26DEC05-B60.5"
           },
           {
             "center_f": 62.5,
-            "implied_probability": 0.0098,
+            "implied_probability": 0.0096,
             "label": "62\u00b0 to 63\u00b0",
             "model_probability": 0.1821,
             "ticker": "KXHIGHTSFO-26DEC05-B62.5"
           },
           {
             "center_f": 64.5,
-            "implied_probability": 0.0098,
+            "implied_probability": 0.0096,
             "label": "64\u00b0 or above",
             "model_probability": 0.0242,
             "ticker": "KXHIGHTSFO-26DEC05-T63"
           }
         ],
         "implied_high_f": 60.44,
-        "implied_stdev_f": 0.8612,
-        "liquid_bin_count": 1,
-        "median_f": 60.4897,
+        "implied_stdev_f": 0.8529,
+        "liquid_bin_count": 0,
+        "median_f": 60.4899,
         "modal_bin_label": "60\u00b0 to 61\u00b0",
         "modal_bin_ticker": "KXHIGHTSFO-26DEC05-B60.5",
-        "modal_probability": 0.951,
+        "modal_probability": 0.9519,
         "model_high_f": 60.8,
         "model_minus_market_f": 0.36,
-        "overround": 0.02,
-        "p10_f": 59.6485,
-        "p25_f": 59.9639,
-        "p75_f": 61.0155,
-        "p90_f": 61.3309
+        "overround": 0.04,
+        "p10_f": 59.6495,
+        "p25_f": 59.9646,
+        "p75_f": 61.0152,
+        "p90_f": 61.3303
       },
-      "market_data_at": "2026-12-05T23:12:13+00:00",
+      "market_data_at": "2026-12-05T23:22:13+00:00",
       "target_date": "2026-12-05",
       "target_status": "settlement_day",
       "warnings": []
@@ -927,7 +929,7 @@
           "side": "NO",
           "spread": 0.01,
           "ticker": "KXHIGHTSFO-26DEC06-B60.5",
-          "trade_quality_score": 42.7
+          "trade_quality_score": 43.6
         },
         {
           "action": "BUY_YES",
@@ -1283,7 +1285,7 @@
         "p75_f": 58.0,
         "p90_f": 59.06
       },
-      "market_data_at": "2026-12-05T23:12:15+00:00",
+      "market_data_at": "2026-12-05T23:22:15+00:00",
       "target_date": "2026-12-06",
       "target_status": "upcoming",
       "warnings": []
