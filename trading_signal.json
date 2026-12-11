@@ -166,9 +166,9 @@
     ]
   },
   "disclaimer": "Paper-trading research only. This report does not place live orders.",
-  "generated_at": "2026-12-11T03:12:02+00:00",
+  "generated_at": "2026-12-11T03:22:02+00:00",
   "live_orders_enabled": false,
-  "market_data_at": "2026-12-11T03:12:07+00:00",
+  "market_data_at": "2026-12-11T03:22:06+00:00",
   "mode": "paper_research_only",
   "schema_version": 1,
   "summary": {
@@ -411,6 +411,39 @@
           "trade_quality_score": 42.1
         },
         {
+          "action": "BUY_NO",
+          "approved": false,
+          "ask": 1.0,
+          "bid": 0.99,
+          "decision": "NO_TRADE",
+          "edge": -0.1801,
+          "edge_lcb": -0.3603,
+          "ensemble_probability": 1.0,
+          "expected_profit": -0.0,
+          "intraday_probability": 0.4161,
+          "label": "58\u00b0 to 59\u00b0",
+          "market_probability": 0.995,
+          "model_probability": 0.4945,
+          "probability": 0.8199,
+          "probability_lcb": 0.6397,
+          "reasons": [
+            "forecast source spread 14.2F exceeds max 7.3F; point blend is unreliable",
+            "NO ask is not tradeable",
+            "model/market gap 0.501 exceeds max 0.200",
+            "all-in cost 1.00 meets or exceeds the $1 contract payout",
+            "edge -0.180 below min 0.012",
+            "lower-bound edge -0.360 below min 0.000"
+          ],
+          "recommended_contracts": 0.0,
+          "recommended_spend": 0.0,
+          "remaining_heat_risk": 0.5839,
+          "residual_probability": 0.7262,
+          "side": "NO",
+          "spread": 0.01,
+          "ticker": "KXHIGHTSFO-26DEC10-B58.5",
+          "trade_quality_score": 36.7
+        },
+        {
           "action": "BUY_YES",
           "approved": false,
           "ask": 0.99,
@@ -479,39 +512,6 @@
           "spread": 0.01,
           "ticker": "KXHIGHTSFO-26DEC10-B58.5",
           "trade_quality_score": 34.4
-        },
-        {
-          "action": "BUY_NO",
-          "approved": false,
-          "ask": 1.0,
-          "bid": 0.99,
-          "decision": "NO_TRADE",
-          "edge": -0.1801,
-          "edge_lcb": -0.3603,
-          "ensemble_probability": 1.0,
-          "expected_profit": -0.0,
-          "intraday_probability": 0.4161,
-          "label": "58\u00b0 to 59\u00b0",
-          "market_probability": 0.995,
-          "model_probability": 0.4945,
-          "probability": 0.8199,
-          "probability_lcb": 0.6397,
-          "reasons": [
-            "forecast source spread 14.2F exceeds max 7.3F; point blend is unreliable",
-            "NO ask is not tradeable",
-            "model/market gap 0.501 exceeds max 0.200",
-            "all-in cost 1.00 meets or exceeds the $1 contract payout",
-            "edge -0.180 below min 0.012",
-            "lower-bound edge -0.360 below min 0.000"
-          ],
-          "recommended_contracts": 0.0,
-          "recommended_spend": 0.0,
-          "remaining_heat_risk": 0.5839,
-          "residual_probability": 0.7262,
-          "side": "NO",
-          "spread": 0.01,
-          "ticker": "KXHIGHTSFO-26DEC10-B58.5",
-          "trade_quality_score": 30.4
         },
         {
           "action": "BUY_YES",
@@ -711,63 +711,63 @@
         "distribution": [
           {
             "center_f": 56.5,
-            "implied_probability": 0.9429,
+            "implied_probability": 0.9167,
             "label": "57\u00b0 or below",
             "model_probability": 0.4609,
             "ticker": "KXHIGHTSFO-26DEC10-T58"
           },
           {
             "center_f": 58.5,
-            "implied_probability": 0.0095,
+            "implied_probability": 0.037,
             "label": "58\u00b0 to 59\u00b0",
             "model_probability": 0.5055,
             "ticker": "KXHIGHTSFO-26DEC10-B58.5"
           },
           {
             "center_f": 60.5,
-            "implied_probability": 0.0095,
+            "implied_probability": 0.0093,
             "label": "60\u00b0 to 61\u00b0",
             "model_probability": 0.0233,
             "ticker": "KXHIGHTSFO-26DEC10-B60.5"
           },
           {
             "center_f": 62.5,
-            "implied_probability": 0.0095,
+            "implied_probability": 0.0093,
             "label": "62\u00b0 to 63\u00b0",
             "model_probability": 0.0084,
             "ticker": "KXHIGHTSFO-26DEC10-B62.5"
           },
           {
             "center_f": 64.5,
-            "implied_probability": 0.0095,
+            "implied_probability": 0.0093,
             "label": "64\u00b0 to 65\u00b0",
             "model_probability": 0.0018,
             "ticker": "KXHIGHTSFO-26DEC10-B64.5"
           },
           {
             "center_f": 66.5,
-            "implied_probability": 0.019,
+            "implied_probability": 0.0185,
             "label": "66\u00b0 or above",
             "model_probability": 0.0002,
             "ticker": "KXHIGHTSFO-26DEC10-T65"
           }
         ],
-        "implied_high_f": 56.88,
-        "implied_stdev_f": 1.7037,
+        "implied_high_f": 56.93,
+        "implied_stdev_f": 1.7008,
         "liquid_bin_count": 1,
-        "median_f": 56.5606,
+        "median_f": 56.5909,
         "modal_bin_label": "57\u00b0 or below",
         "modal_bin_ticker": "KXHIGHTSFO-26DEC10-T58",
-        "modal_probability": 0.9429,
+        "modal_probability": 0.9167,
         "model_high_f": 54.69,
-        "model_minus_market_f": -2.19,
-        "overround": 0.05,
-        "p10_f": 55.7121,
-        "p25_f": 56.0303,
-        "p75_f": 57.0909,
-        "p90_f": 57.4091
+        "model_minus_market_f": -2.24,
+        "overround": 0.08,
+        "p10_f": 55.7182,
+        "p25_f": 56.0455,
+        "p75_f": 57.1364,
+        "p90_f": 57.4636
       },
-      "market_data_at": "2026-12-11T03:12:04+00:00",
+      "market_data_at": "2026-12-11T03:22:04+00:00",
       "target_date": "2026-12-10",
       "target_status": "settlement_day",
       "warnings": []
@@ -1060,6 +1060,38 @@
         {
           "action": "BUY_YES",
           "approved": false,
+          "ask": 0.65,
+          "bid": 0.64,
+          "decision": "NO_TRADE",
+          "edge": -0.0965,
+          "edge_lcb": -0.4649,
+          "ensemble_probability": 1.0,
+          "expected_profit": -0.0,
+          "intraday_probability": null,
+          "label": "57\u00b0 to 58\u00b0",
+          "market_probability": 0.6172,
+          "model_probability": 0.4922,
+          "probability": 0.5735,
+          "probability_lcb": 0.2051,
+          "reasons": [
+            "forecast source spread 14.2F exceeds max 7.3F; point blend is unreliable",
+            "YES price 0.65 outside favorite band [0.70, 0.97]; documented post-fee edge concentrates on high-probability favorites",
+            "edge -0.097 below min 0.012",
+            "lower-bound edge -0.465 below min 0.000",
+            "YES lower-bound edge -0.465 is not positive"
+          ],
+          "recommended_contracts": 0.0,
+          "recommended_spend": 0.0,
+          "remaining_heat_risk": null,
+          "residual_probability": 0.2745,
+          "side": "YES",
+          "spread": 0.01,
+          "ticker": "KXHIGHTSFO-26DEC11-B57.5",
+          "trade_quality_score": 27.6
+        },
+        {
+          "action": "BUY_YES",
+          "approved": false,
           "ask": 0.01,
           "bid": 0.0,
           "decision": "NO_TRADE",
@@ -1094,38 +1126,6 @@
           "spread": 0.01,
           "ticker": "KXHIGHTSFO-26DEC11-T62",
           "trade_quality_score": 26.9
-        },
-        {
-          "action": "BUY_YES",
-          "approved": false,
-          "ask": 0.65,
-          "bid": 0.64,
-          "decision": "NO_TRADE",
-          "edge": -0.0965,
-          "edge_lcb": -0.4649,
-          "ensemble_probability": 1.0,
-          "expected_profit": -0.0,
-          "intraday_probability": null,
-          "label": "57\u00b0 to 58\u00b0",
-          "market_probability": 0.6172,
-          "model_probability": 0.4922,
-          "probability": 0.5735,
-          "probability_lcb": 0.2051,
-          "reasons": [
-            "forecast source spread 14.2F exceeds max 7.3F; point blend is unreliable",
-            "YES price 0.65 outside favorite band [0.70, 0.97]; documented post-fee edge concentrates on high-probability favorites",
-            "edge -0.097 below min 0.012",
-            "lower-bound edge -0.465 below min 0.000",
-            "YES lower-bound edge -0.465 is not positive"
-          ],
-          "recommended_contracts": 0.0,
-          "recommended_spend": 0.0,
-          "remaining_heat_risk": null,
-          "residual_probability": 0.2745,
-          "side": "YES",
-          "spread": 0.01,
-          "ticker": "KXHIGHTSFO-26DEC11-B57.5",
-          "trade_quality_score": 25.3
         },
         {
           "action": "BUY_YES",
@@ -1237,63 +1237,63 @@
         "distribution": [
           {
             "center_f": 53.5,
-            "implied_probability": 0.0097,
+            "implied_probability": 0.0096,
             "label": "54\u00b0 or below",
             "model_probability": 0.1205,
             "ticker": "KXHIGHTSFO-26DEC11-T55"
           },
           {
             "center_f": 55.5,
-            "implied_probability": 0.2136,
+            "implied_probability": 0.2115,
             "label": "55\u00b0 to 56\u00b0",
             "model_probability": 0.1635,
             "ticker": "KXHIGHTSFO-26DEC11-B55.5"
           },
           {
             "center_f": 57.5,
-            "implied_probability": 0.6214,
+            "implied_probability": 0.625,
             "label": "57\u00b0 to 58\u00b0",
             "model_probability": 0.4922,
             "ticker": "KXHIGHTSFO-26DEC11-B57.5"
           },
           {
             "center_f": 59.5,
-            "implied_probability": 0.1359,
+            "implied_probability": 0.1346,
             "label": "59\u00b0 to 60\u00b0",
             "model_probability": 0.1399,
             "ticker": "KXHIGHTSFO-26DEC11-B59.5"
           },
           {
             "center_f": 61.5,
-            "implied_probability": 0.0097,
+            "implied_probability": 0.0096,
             "label": "61\u00b0 to 62\u00b0",
             "model_probability": 0.063,
             "ticker": "KXHIGHTSFO-26DEC11-B61.5"
           },
           {
             "center_f": 63.5,
-            "implied_probability": 0.0097,
+            "implied_probability": 0.0096,
             "label": "63\u00b0 or above",
             "model_probability": 0.0209,
             "ticker": "KXHIGHTSFO-26DEC11-T62"
           }
         ],
         "implied_high_f": 57.4,
-        "implied_stdev_f": 1.4314,
+        "implied_stdev_f": 1.4245,
         "liquid_bin_count": 3,
-        "median_f": 57.3906,
+        "median_f": 57.3923,
         "modal_bin_label": "57\u00b0 to 58\u00b0",
         "modal_bin_ticker": "KXHIGHTSFO-26DEC11-B57.5",
-        "modal_probability": 0.6214,
+        "modal_probability": 0.625,
         "model_high_f": 57.17,
         "model_minus_market_f": -0.23,
-        "overround": 0.03,
-        "p10_f": 55.3455,
-        "p25_f": 56.5859,
-        "p75_f": 58.1953,
-        "p90_f": 59.3143
+        "overround": 0.04,
+        "p10_f": 55.3545,
+        "p25_f": 56.5923,
+        "p75_f": 58.1923,
+        "p90_f": 59.3
       },
-      "market_data_at": "2026-12-11T03:12:07+00:00",
+      "market_data_at": "2026-12-11T03:22:06+00:00",
       "target_date": "2026-12-11",
       "target_status": "upcoming",
       "warnings": []
