@@ -117,7 +117,7 @@ export function LabStatusChips({ s }: { s: StrategyLab }) {
             </Chip.Label>
           </Chip>
           <InfoTip label="the analysis date" title="Two clocks">
-            Balances, positions and trades refresh with every publication. Readiness, gate counts and the research
+            Balances, positions and trades refreshed with every publication. Readiness, gate counts and the research
             rescore come from the deploy-time analysis, last run {analysisDate}.
           </InfoTip>
         </span>
@@ -142,7 +142,7 @@ export function AnalysisFreshness({ s }: { s: StrategyLab }) {
 
   return (
     <p className="text-xs leading-relaxed text-muted">
-      {analysisStatus} Paper balances and positions refresh with every publication; readiness evidence refreshes only
+      {analysisStatus} Paper balances and positions refreshed with every publication; readiness evidence refreshed only
       with the deploy-time analysis.
     </p>
   );
@@ -364,10 +364,10 @@ export default function StrategyLabView() {
           publicationUnavailable
             ? "Strategy evidence is withheld while the runtime publication is unavailable."
             : pair
-              ? `Two separate ${start != null ? `${money(start, { digits: 0, sign: "negative-only" })} ` : ""}paper accounts trade the forecasts${
-                  s && m1Book(s)?.available ? ", and the M1 trial runs as a third book" : ""
+              ? `Two separate ${start != null ? `${money(start, { digits: 0, sign: "negative-only" })} ` : ""}paper accounts traded the forecasts${
+                  s && m1Book(s)?.available ? ", and the M1 trial ran as a third book" : ""
                 }. They are never added together.`
-              : "Paper accounts trade the forecasts. Every figure comes from the AWS runtime."
+              : "Paper accounts traded the forecasts. Every figure comes from the final AWS runtime publication."
         }
         // The chips wrap to three rows on a phone; holding that space stops the
         // heading jumping down when the data lands.

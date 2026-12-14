@@ -17,6 +17,7 @@ import {
   type CityForecast,
   type Target,
 } from "../../lib/data";
+import { ARCHIVED_AT } from "../../lib/archive";
 import { usePublication } from "../../lib/publication";
 import { useTemperature } from "../../lib/units";
 import { AnimatedNumber } from "../ui/AnimatedNumber";
@@ -177,10 +178,12 @@ export function ForecastDial({ targets, city }: { targets: Target[]; city?: City
             <p className="text-sm font-semibold text-foreground">{city?.name ?? "San Francisco"} daily high</p>
             <p className="text-xs text-muted">Station {city?.station_id ?? "KSFO"} · flagship market</p>
           </div>
-          <Chip size="sm" variant="soft" color={currentStateAvailable && target.market_available ? "success" : "default"}>
+          <Chip size="sm" variant="soft" color={currentStateAvailable && target.market_available && !ARCHIVED_AT ? "success" : "default"}>
             <Chip.Label>
               {currentStateAvailable
-                ? target.market_available
+                ? ARCHIVED_AT
+                  ? "Final snapshot"
+                  : target.market_available
                   ? "Market live"
                   : "No market"
                 : "Current status unavailable"}
@@ -229,14 +232,14 @@ export function ForecastDial({ targets, city }: { targets: Target[]; city?: City
           <div className="rounded-2xl bg-surface-secondary px-4 py-3">
             <p className="flex items-center gap-2 text-xs text-muted">
               <span className="relative inline-flex size-2 text-success">
-                <span key={intraday.observation_count} className="live-dot absolute inset-0 rounded-full" />
-                <span className="relative size-2 rounded-full bg-success" />
+                {!ARCHIVED_AT && <span key={intraday.observation_count} className="live-dot absolute inset-0 rounded-full" />}
+                <span className={`relative size-2 rounded-full ${ARCHIVED_AT ? "bg-muted" : "bg-success"}`} />
               </span>
-              Live · {intraday.observation_count} obs
+              {ARCHIVED_AT ? "Final reading" : "Live"} · {intraday.observation_count} obs
             </p>
             <dl className="mt-2 grid grid-cols-2 gap-3">
               <div>
-                <dt className="text-xs text-muted">Now</dt>
+                <dt className="text-xs text-muted">{ARCHIVED_AT ? "Latest" : "Now"}</dt>
                 <dd className="tnum text-sm font-semibold text-foreground">{temperature.temp(intraday.latest_temp_f)}</dd>
               </div>
               <div>

@@ -1,9 +1,13 @@
 # AWS Deployment (EC2)
 
-WeatherEdge production runs on an AWS EC2 `t4g.small` Spot host in `us-west-1`,
-with an encrypted 60 GB gp3 root disk and an Elastic IP. Expected AWS cost is
-about $13–20/month: about $19.50 while the old stopped server's 64 GB disk
-remains, and about $13.40 after that disk is deleted. The host is Ubuntu 24.04
+> **Decommissioned 2026-12-13.** Every AWS resource below was deleted at the
+> owner's request, and AWS charges stop after the December 2026 bill. This file
+> records how the system ran. The final data is in `.local/final-archive-20261213/`.
+
+WeatherEdge production ran on an AWS EC2 `t4g.small` Spot host in `us-west-1`,
+with an encrypted 80 GB gp3 root disk (grown from 60 GB on 2026-11-18) and an
+Elastic IP. Expected AWS cost is about $15–21/month: about $21.10 while the old
+stopped server's 64 GB disk remains, and about $15.00 after that disk is deleted. The host is Ubuntu 24.04
 arm64 (`ubuntu`), and the application root is `/opt/weatheredge`. Live databases,
 caches, and dashboard artifacts on that host are authoritative after sync and
 refresh.

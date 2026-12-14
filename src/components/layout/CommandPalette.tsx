@@ -86,9 +86,9 @@ export function CommandPalette({ open, onOpenChange, onToggleTheme, onNavigate, 
                 </Command.Item>
               </Command.Group>
               <Command.Group heading="Links">
-                <Command.Item textValue="Open live dashboard" onAction={() => openUrl(liveUrl)}>
+                <Command.Item textValue="Open the public site" onAction={() => openUrl(liveUrl)}>
                   <Icon icon="solar:square-top-down-linear" className="size-4 text-muted" aria-hidden="true" />
-                  <span>Open live dashboard</span>
+                  <span>Open the public site</span>
                 </Command.Item>
                 <Command.Item textValue="View source on GitHub" onAction={() => openUrl(repoUrl)}>
                   <Icon icon="solar:code-square-linear" className="size-4 text-muted" aria-hidden="true" />

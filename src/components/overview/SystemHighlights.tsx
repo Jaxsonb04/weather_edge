@@ -23,8 +23,8 @@ const STEPS: Step[] = [
   },
   {
     icon: "solar:server-square-cloud-linear",
-    title: "Run unattended",
-    text: "Unattended AWS timers scan every city's markets every 5 minutes and publish the runtime artifacts every 10 minutes",
+    title: "Ran unattended",
+    text: "Unattended AWS timers scanned every city's markets every 5 minutes and published the runtime artifacts every 10 minutes",
   },
 ];
 

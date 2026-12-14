@@ -16,7 +16,15 @@ be recorded in the tracked memory.
 
 ## Authoritative runtime
 
-The trading and forecasting runtime is the AWS EC2 deployment documented in
+**Decommissioned 2026-12-13.** The owner wrapped up WeatherEdge: the pipeline
+was stopped and every AWS resource (both instances, their disks, the Elastic
+IP, the Spot request and the S3 backup bucket) was deleted. The only copy of
+the production data is the checksum-verified archive in
+`.local/final-archive-20261213/`, and the public site is a frozen final
+snapshot (`src/lib/archive.ts`). The rest of this file describes the system as
+it ran.
+
+The trading and forecasting runtime was the AWS EC2 deployment documented in
 docs/aws_deployment.md. Do not diagnose production data from ignored local
 runtime files.
 
@@ -63,21 +71,20 @@ minutes, so it isn't worth it when the steps depend on each other.
 |---|---|---|
 | `orchestrator` | global (`~/develop/agent claude md/orchestrator.md`, symlinked into `~/.claude/agents/`) | Batches of independent work: audits across areas, several bugs or pages at once. Add "plan only" to see the waves first |
 | `frontend-designer` | global (`~/develop/agent claude md/frontend-designer.md`, symlinked into `~/.claude/agents/`) | Any UI work in `src/`. The site is HeroUI v3 plus licensed HeroUI Pro; its knowledge pack is `~/develop/agent claude md/frontend-designer/heroui/GUIDE.md`. `AGENTS.md` "Design And Redesign Memory" binds it |
-| `release-manager` | global (`~/.claude/agents/`) | Shipping: a PR with only that work's files, the ChatGPT review loop until approve, sign-off, squash-merge. Also "what's open, is anything stuck?" |
 
 Backend work (`trading/`, `forecaster/`, `trading/deploy/aws/`) runs in the main
 session or a general-purpose agent with targeted `pytest`. Production data and
 heavy research run read-only: on AWS through bounded queries, or on the Mac
 against a verified copy under `.local/`.
 
-## Shipping: milestones go to the release-manager
+## Shipping
 
 When a verified slice of work is worth saving, or Jaxson asks to put work on
-GitHub, hand it to `release-manager` with the exact files, what and why, and how
-it was verified; don't edit those files while it works. Never commit straight to
-`main`. Repo: `github.com/Jaxsonb04/weather_edge`.
+GitHub, ship it as "Shipping" in `~/.claude/CLAUDE.md` says: a PR with only that
+work's files, Claude's `/code-review`, fixes, then squash-merge. Never commit
+straight to `main`. Repo: `github.com/Jaxsonb04/weather_edge`.
 
 Merging never deploys. AWS backend releases and GitHub Pages publication stay in
 the main session, follow "Deployment and publishing" above, and need the owner's
-authorization for each release. The release-manager never runs the scripts under
+authorization for each release. Shipping a PR never runs the scripts under
 `trading/deploy/aws`.

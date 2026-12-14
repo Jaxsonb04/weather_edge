@@ -8,6 +8,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { ARCHIVED_AT } from "./archive";
+
+/** The clock every age and staleness check reads. On the archived site it stays
+    at the moment the pipeline stopped, so the final publish never reads as stale. */
+// oxlint-disable-next-line react/only-export-components
+export const siteNow = () => (ARCHIVED_AT ? Date.parse(ARCHIVED_AT) : Date.now());
 
 export type PublicationState = "fresh" | "stale" | "unknown";
 
@@ -168,10 +174,10 @@ function staleDeadlineFor(
 }
 
 function PublicationClockProvider({ children }: { children: ReactNode }) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => siteNow());
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), POLL_INTERVAL_MS);
+    const timer = window.setInterval(() => setNow(siteNow()), POLL_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -182,7 +188,7 @@ export function PublicationProvider({ children }: { children: ReactNode }) {
   const [manifest, setManifest] = useState<PublicationManifest | null>(null);
   const [manifestSettled, setManifestSettled] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [freshnessNow, setFreshnessNow] = useState(() => Date.now());
+  const [freshnessNow, setFreshnessNow] = useState(() => siteNow());
   const [loadedArtifactVersions, setLoadedArtifactVersions] = useState<Record<string, string>>({});
   const manifestSignature = useRef<string | null>(null);
 
@@ -212,7 +218,7 @@ export function PublicationProvider({ children }: { children: ReactNode }) {
           if (nextSignature !== manifestSignature.current) {
             manifestSignature.current = nextSignature;
             setManifest(payload);
-            setFreshnessNow(Date.now());
+            setFreshnessNow(siteNow());
           }
           setError(null);
         }
@@ -225,9 +231,12 @@ export function PublicationProvider({ children }: { children: ReactNode }) {
           // Success or failure, the artifact loaders may now proceed — a dead
           // manifest must degrade to unversioned fetches, never to no fetch.
           setManifestSettled(true);
-          timer = window.setTimeout(() => {
-            void refresh();
-          }, POLL_INTERVAL_MS);
+          // The archived site's manifest never changes, so it is read once.
+          if (!ARCHIVED_AT) {
+            timer = window.setTimeout(() => {
+              void refresh();
+            }, POLL_INTERVAL_MS);
+          }
         }
       }
     };
@@ -250,11 +259,11 @@ export function PublicationProvider({ children }: { children: ReactNode }) {
         OPERATIONAL_MAX_AGE_MINUTES,
       ),
       staleDeadlineFor(manifest, ["strategy_research.json"], STRATEGY_MAX_AGE_MINUTES, "artifact"),
-    ].filter((deadline): deadline is number => deadline != null && deadline > Date.now());
+    ].filter((deadline): deadline is number => deadline != null && deadline > siteNow());
     if (!deadlines.length) return;
     const timer = window.setTimeout(
-      () => setFreshnessNow(Date.now()),
-      Math.max(0, Math.min(...deadlines) - Date.now()),
+      () => setFreshnessNow(siteNow()),
+      Math.max(0, Math.min(...deadlines) - siteNow()),
     );
     return () => window.clearTimeout(timer);
   }, [freshnessNow, loadedArtifactVersions, manifest]);

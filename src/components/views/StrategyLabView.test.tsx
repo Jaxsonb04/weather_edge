@@ -350,8 +350,8 @@ describe("AnalysisFreshness", () => {
     );
 
     expect(screen.getByText(/Historical rescore cached from 2026-07-25 08:00 UTC/i)).toBeInTheDocument();
-    expect(screen.getByText(/paper balances and positions refresh with every publication/i)).toBeInTheDocument();
-    expect(screen.getByText(/readiness evidence refreshes only with the deploy-time analysis/i)).toBeInTheDocument();
+    expect(screen.getByText(/paper balances and positions refreshed with every publication/i)).toBeInTheDocument();
+    expect(screen.getByText(/readiness evidence refreshed only with the deploy-time analysis/i)).toBeInTheDocument();
   });
 
   it("states when historical analysis is deferred instead of inventing freshness", () => {

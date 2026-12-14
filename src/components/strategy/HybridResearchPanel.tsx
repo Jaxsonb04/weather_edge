@@ -53,7 +53,7 @@ export function HybridResearchPanel({ s }: { s: StrategyLab }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 id="hybrid-research-title" className="text-sm font-semibold text-foreground">V7 research</h3>
-          <p className="mt-0.5 text-xs text-muted">Offline experiments, kept apart from the running accounts</p>
+          <p className="mt-0.5 text-xs text-muted">Offline experiments, kept apart from the paper accounts</p>
         </div>
         <span className="rounded-full bg-warning-soft px-3 py-1 text-xs font-medium text-foreground">Paper only · live allocation $0</span>
       </div>

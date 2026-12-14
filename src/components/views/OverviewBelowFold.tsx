@@ -14,6 +14,9 @@ const DEFAULT_CITY = "sfo";
 const CityDetail = lazy(() =>
   import("../overview/CityDetail").then((module) => ({ default: module.CityDetail })),
 );
+const TrackRecord = lazy(() =>
+  import("../overview/TrackRecord").then((module) => ({ default: module.TrackRecord })),
+);
 
 function DeferredOverviewSlab({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -151,8 +154,12 @@ export function OverviewBelowFold({ data, citiesData, citiesError, selected, onS
         )}
       </section>
 
+      <Suspense fallback={<DetailSkeleton />}>
+        <TrackRecord selected={activeCity?.slug ?? selected} onSelect={onSelect} />
+      </Suspense>
+
       <section id="system" aria-labelledby="system-title" className="min-w-0 scroll-mt-24">
-        <SectionHeading id="system-title" title="How it works" sub="Three steps, running unattended on AWS" />
+        <SectionHeading id="system-title" title="How it works" sub="Three steps that ran unattended on AWS" />
         <Reveal>
           <SystemHighlights />
         </Reveal>
