@@ -58,7 +58,7 @@ operational claim; all production observations below are dated snapshots.
     00:16 UTC Dec 14, shows one "WeatherEdge has ended" notice, stops manifest
     polling and moves live copy to past tense. Published straight to
     `gh-pages` from the Mac (the host used to do it): new app build plus the
-    unchanged final runtime JSON. PUBLISH_EVIDENCE
+    unchanged final runtime JSON. Verified: gh-pages `8133d5656`, "Deploy GitHub Pages" run succeeded, live hashes of index.html, forecast_track_record.json, publication_manifest.json, strategy_research.json and trading_signal.json match the pushed tree, and the live page shows the notice and the "Forecast vs settled" section with no console errors.
 
 - **November 19–20: Open-Meteo outage continued; Apple fallback and a
   per-city watchdog shipped as #199 (`f7daba021`), deployed 03:20 UTC Nov 20
