@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { usePublication } from "./publication";
+import { ARCHIVED_AT } from "./archive";
+import { siteNow, usePublication } from "./publication";
 
 /* ---- shapes of the published artifacts (subset we render) ---- */
 
@@ -475,7 +476,8 @@ export function cityFreshness(forecasts: CityForecast[] | undefined): Freshness 
     if (!Number.isNaN(t) && (newest == null || t > newest)) newest = t;
   }
   if (newest == null) return { tone: "danger", label: "No forecast issue recorded", ageHours: null };
-  const hrs = Math.max(0, (Date.now() - newest) / 3_600_000);
+  const hrs = Math.max(0, (siteNow() - newest) / 3_600_000);
+  if (hrs < FRESH_GREEN_HOURS && ARCHIVED_AT) return { tone: "success", label: "Final forecast", ageHours: hrs };
   if (hrs < FRESH_GREEN_HOURS)
     return { tone: "success", label: `Forecast issued ${Math.max(1, Math.round(hrs * 60))}m ago`, ageHours: hrs };
   if (hrs < FRESH_AMBER_HOURS) return { tone: "warning", label: `Forecast issued ${Math.round(hrs)}h ago`, ageHours: hrs };
@@ -692,7 +694,7 @@ export function targetLabel(iso: string): string {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date()); // en-CA renders as YYYY-MM-DD
+  }).format(new Date(siteNow())); // en-CA renders as YYYY-MM-DD; the archived site stays on its final day
   const target0 = Date.parse(iso + "T00:00:00Z");
   const today0 = Date.parse(sfoToday + "T00:00:00Z");
   const diff = Math.round((target0 - today0) / 86400000);

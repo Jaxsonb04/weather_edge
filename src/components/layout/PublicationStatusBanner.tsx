@@ -1,4 +1,5 @@
 import { Icon } from "@iconify/react/offline";
+import { ARCHIVED_AT } from "../../lib/archive";
 import { usePublication, usePublicationClock } from "../../lib/publication";
 
 function publicationTime(iso: string | null): string | null {
@@ -26,9 +27,30 @@ function publicationAge(iso: string | null, now: number): string | null {
   return `${hours}h${remainder ? ` ${remainder}m` : ""} ago`;
 }
 
+/** The archived site's one notice: the project has ended and this is its last
+    publish. It replaces every freshness state, since nothing will publish again. */
+function ArchivedNotice() {
+  return (
+    <div role="note" className="border-b border-separator bg-surface-secondary">
+      <div className="mx-auto flex w-full max-w-6xl items-start gap-2.5 px-4 py-2.5 text-sm sm:px-6 lg:px-8">
+        <Icon icon="solar:info-circle-linear" className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
+        <p className="leading-relaxed text-muted">
+          <span className="font-semibold text-foreground">WeatherEdge has ended.</span> Forecasts and paper trading ran
+          June to December 2026; this is the final snapshot from December 13, 2026.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /** One slim line under the header when the publication pipeline is behind or
     its status cannot be read. Silent while the feed is current. */
 export function PublicationStatusBanner() {
+  if (ARCHIVED_AT) return <ArchivedNotice />;
+  return <PublicationFreshnessBanner />;
+}
+
+function PublicationFreshnessBanner() {
   // Use the manifest-driven pipeline freshness (not the load-gated `operational`,
   // which stays "unknown" on routes that never fetch cities_data.json — e.g. the
   // Strategy Lab — and would fire this banner even though the feed is current).

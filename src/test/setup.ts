@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+
+// The suite exercises the live publication paths (polling, staleness, live
+// copy). The archived snapshot has its own spec, which unmocks this module.
+vi.mock("../lib/archive", () => ({ ARCHIVED_AT: null }));
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,

@@ -28,7 +28,7 @@ describe("production-discipline cadence copy", () => {
 
     expect(
       screen.getByText(
-        `Unattended AWS timers scan every city's markets every ${scan} minutes and publish the runtime artifacts every ${publish} minutes`,
+        `Unattended AWS timers scanned every city's markets every ${scan} minutes and published the runtime artifacts every ${publish} minutes`,
       ),
     ).toBeInTheDocument();
   });

@@ -5,7 +5,7 @@ import { Icon } from "@iconify/react/offline";
 import { cityForTicker } from "../../lib/data";
 import { shortDay } from "../../lib/incidents";
 import { cents, findProfile, money, openForProfile, pendingForProfile, type OpenPosition, type StrategyLab } from "../../lib/strategy";
-import { usePublication } from "../../lib/publication";
+import { siteNow, usePublication } from "../../lib/publication";
 import { Stat } from "../ui/Stat";
 
 /** A position whose market date is at least two days gone should have settled
@@ -21,7 +21,7 @@ function relTime(iso?: string | null): string {
   if (!iso) return "—";
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "—";
-  const hrs = Math.max(0, (Date.now() - then) / 3600000);
+  const hrs = Math.max(0, (siteNow() - then) / 3600000);
   if (hrs < 1) return `${Math.round(hrs * 60)}m ago`;
   if (hrs < 48) return `${Math.round(hrs)}h ago`;
   return `${Math.round(hrs / 24)}d ago`;
@@ -84,7 +84,7 @@ function PositionList({ rows, total, kind, scope }: { rows: OpenPosition[]; tota
 }
 
 function PositionRows({ rows, kind }: { rows: OpenPosition[]; kind: "open" | "pending" }) {
-  const now = Date.now();
+  const now = siteNow();
   return (
     <>
       {rows.map((r) => {

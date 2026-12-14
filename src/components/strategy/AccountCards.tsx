@@ -11,6 +11,7 @@ import {
 } from "../../lib/strategy";
 import { AnimatedNumber } from "../ui/AnimatedNumber";
 import { percent, policyMarker } from "../../lib/lab-format";
+import { ARCHIVED_AT } from "../../lib/archive";
 import { usePublication } from "../../lib/publication";
 
 const ROLE: Record<string, string> = {
@@ -105,10 +106,10 @@ function AccountCard({
           <span className="block truncate text-sm font-semibold text-foreground">{label}</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
             <span
-              className={`size-1.5 shrink-0 rounded-full ${!currentStateAvailable ? "bg-muted" : paused ? "bg-warning" : "bg-success"}`}
+              className={`size-1.5 shrink-0 rounded-full ${!currentStateAvailable || ARCHIVED_AT ? "bg-muted" : paused ? "bg-warning" : "bg-success"}`}
               aria-hidden="true"
             />
-            {!currentStateAvailable ? "Current status unavailable" : paused ? "Entries paused" : "Scanning"} · {ROLE[profile.risk_profile] ?? "Paper book"}
+            {!currentStateAvailable ? "Current status unavailable" : ARCHIVED_AT ? "Ended" : paused ? "Entries paused" : "Scanning"} · {ROLE[profile.risk_profile] ?? "Paper book"}
           </span>
         </span>
         {policy && (

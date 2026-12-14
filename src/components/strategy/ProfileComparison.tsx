@@ -13,6 +13,7 @@ import {
   type ProfileEntry,
   type StrategyLab,
 } from "../../lib/strategy";
+import { ARCHIVED_AT } from "../../lib/archive";
 import { usePublication } from "../../lib/publication";
 
 const PROFILE_META: Record<string, { icon: string; blurb: string }> = {
@@ -69,6 +70,9 @@ interface MetricRow {
   render: (p: ProfileEntry, s: StrategyLab) => { text: string; tone?: "pos" | "neg" };
 }
 
+const OPEN_LABEL = ARCHIVED_AT ? "Open at close" : "Open now";
+const CANDIDATES_LABEL = ARCHIVED_AT ? "Candidates, final scan" : "Candidates this scan";
+
 const ROWS: MetricRow[] = [
   {
     // The same relabel the ProfileDashboard, LiveHero and EvidenceDossier carry:
@@ -104,16 +108,16 @@ const ROWS: MetricRow[] = [
     },
   },
   {
-    label: "Open now",
+    label: OPEN_LABEL,
     render: (p) => ({ text: `${p.paper_trading?.summary?.open_positions ?? 0}` }),
   },
   {
-    label: "Candidates this scan",
+    label: CANDIDATES_LABEL,
     render: (p) => ({ text: `${p.status?.latest_signal_count ?? 0}` }),
   },
 ];
 
-const CURRENT_ROWS = new Set(["Open now", "Candidates this scan"]);
+const CURRENT_ROWS = new Set([OPEN_LABEL, CANDIDATES_LABEL]);
 
 function BookColumn({ s, p, currentStateAvailable }: { s: StrategyLab; p: ProfileEntry; currentStateAvailable: boolean }) {
   const meta = PROFILE_META[p.risk_profile];

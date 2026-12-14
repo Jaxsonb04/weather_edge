@@ -1,0 +1,8 @@
+/* Pro charts behind the Overview's lazy forecast track record. */
+@reference "../index.css";
+/* Imports are layered: an unlayered Pro sheet outranks every @layer, so
+   Tailwind utilities written on a Pro slot would silently do nothing. */
+@import "@heroui-pro/react/css/components/bar-chart.css" layer(components);
+@import "@heroui-pro/react/css/components/chart-tooltip.css" layer(components);
+@import "@heroui-pro/react/css/components/line-chart.css" layer(components);
+@import "@heroui-pro/react/css/components/widget.css" layer(components);

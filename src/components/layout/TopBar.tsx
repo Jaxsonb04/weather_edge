@@ -21,7 +21,7 @@ interface TopBarProps {
 }
 
 const routeDescriptions: Record<Route, string> = {
-  overview: "Today's forecasts by city",
+  overview: "Final forecasts by city",
   methodology: "How the forecast is built",
   lab: "Paper accounts and trades",
 };

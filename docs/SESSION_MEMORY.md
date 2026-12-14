@@ -1,8 +1,11 @@
 # WeatherEdge Session Memory
 
-Last updated: 2026-11-09 (backend at `db34b8a80`, web at `d24005332`; Apple WeatherKit weighted into next-day+ forecasts)
+Last updated: 2026-12-13 (project wrapped up: pipeline stopped, every AWS resource deleted, final site published as a frozen snapshot)
 
-Last complete production verification: 2026-11-09 19:55 UTC (build record, 13 timers, no failed units, Apple nudges in live vintages, public manifest, job exits)
+**Production no longer exists.** There is nothing to revalidate on AWS. The
+only copy of the production data is `.local/final-archive-20261213/`.
+
+Last complete production verification: 2026-12-14 00:14 UTC, just before shutdown (13 timers enabled, no failed units, backend `f7daba021` clean, public manifest 00:12:07 UTC)
 
 Last public artifact inspection: 2026-11-07 evening (guarded release verified the installed app, Pages deployment and public file hashes at Pages commit `e2e94a357`)
 
@@ -12,6 +15,328 @@ This is the rolling cross-session handoff. Recheck AWS before making a current
 operational claim; all production observations below are dated snapshots.
 
 ## Session Brief
+
+- **December 13: WeatherEdge wrapped up (owner request in chat). AWS is gone;
+  the site is a frozen final snapshot with a forecast-vs-settled track record.**
+  - **Data saved first:** at 00:16 UTC Dec 14 all 13 timers were disabled
+    (list kept on the host, now deleted) and no unit was running; the paper
+    DB's WAL was empty. Streamed to `.local/final-archive-20261213/` with
+    SHA-256 taken on the host as it read and re-checked on the Mac: all three
+    match (`SHA256SUMS`). `paper_trading.db` 49.5 GB (3.3 GB zst; quick_check
+    ok, 4,498 orders, 12 accounts), `weather.db` 1.9 GB (quick_check ok),
+    `data-and-json.tar` (host `trading/data/` minus the DB, plus the final
+    published JSON). Back this folder up off the laptop: it is the only copy.
+  - **AWS (owner chose "delete everything"):** stopped the Spot host in the
+    console, then cancelled the persistent Spot request (with terminate),
+    terminated the old t4g.medium (its 64 GiB disk went with it), deleted the
+    80 GiB root disk (it was set to survive termination), released the
+    Elastic IP, emptied the backup bucket (3,659 objects, 206.9 GB) and
+    deleted it. Global View showed nothing billable elsewhere (no snapshots,
+    AMIs, NAT, RDS). December bill to date was $11.47 (EC2 $7.71, S3 $2.25,
+    public IPv4 $1.50); charges stop after the December bill. IAM role, key
+    pair and default VPC/security groups remain (free).
+  - **GitHub:** the `Publication freshness` workflow is disabled (it would
+    file stale-site issues forever). Re-enable with
+    `gh workflow enable "Publication freshness"`.
+  - **Final paper results** (final publish, each account separate, never
+    summed): Live Stability $2,005.46 (+$5.46; 249 closed, 195 W / 53 L);
+    V7 research target $1,978.50 (−$21.50; 31 closed, 15 / 16); M1 trial
+    $1,936.92 realized (−$63.08) with 28 positions ($183.65 at cost) still
+    open at shutdown that will never settle in the books. Archived: v1
+    +$53.46, v3 +$5.44, v4 +$42.37, v5 −$4.65, v6 −$104.88, motion −$0.08,
+    legacy live −$41.62, legacy research −$20.22.
+  - **Forecast track record** (`scripts/build_forecast_track_record.py` →
+    `public/forecast_track_record.json`, shown as "Forecast vs settled" on
+    Overview): live `forecast_emos_daily_high` rows vs final NWS CLI highs,
+    Jun 28 – Dec 12. Next-day (last issue before local midnight) n=2,482,
+    MAE 1.48°F, bias −0.13, 73.1% within 2°F; two-day n=2,462, MAE 1.76°F,
+    66.0% within 2°F. Same-day rows are excluded: they are rewritten through
+    the target day. Two June 26–27 bootstrap rows written on the day itself
+    are dropped by a guard. Nov–Dec next-day bias ran −0.5 to −0.7°F (cold),
+    after the Nov 9 Apple weighting.
+  - **Site:** `ARCHIVED_AT` in `src/lib/archive.ts` freezes the site clock at
+    00:16 UTC Dec 14, shows one "WeatherEdge has ended" notice, stops manifest
+    polling and moves live copy to past tense. Published straight to
+    `gh-pages` from the Mac (the host used to do it): new app build plus the
+    unchanged final runtime JSON. PUBLISH_EVIDENCE
+
+- **November 19–20: Open-Meteo outage continued; Apple fallback and a
+  per-city watchdog shipped as #199 (`f7daba021`), deployed 03:20 UTC Nov 20
+  (owner authorized both in chat).**
+  - **Outage:** the US server failed again from about 19:40 PST Nov 18; runs
+    served 33–51 of 60 all day Nov 19. At deploy, KMIA's EMOS was 7.2 h old.
+  - **Owner choice:** asked about Apple instead of pinning the EU server, the
+    owner picked "Build Apple fallback" over the `/etc/hosts` pin and waiting.
+  - **#199:** with fewer than `MIN_MODELS` from Open-Meteo, a next-day or later
+    target serves Apple's high (`method=apple_fallback`, sigma 3.0°F,
+    `n_models=1`), but only once that target's EMOS row is 1 h old. No live
+    vintage is recorded. The scan's single-source gate refuses entries on it.
+    Same-day targets never use Apple. The freshness watchdog now checks the
+    stalest station's newest non-fallback live row and names it; stations
+    silent 7 days count as retired. Sigma = Apple-alone RMSE Nov 9–18 (2.80
+    lead 1, 3.05 lead 2; Apple ran 1.5–1.8°F cold, read from production
+    vintages as `predicted + apple_adjustment_f` on uncapped nudges).
+  - **Review (`/code-review` on #199):** fixed "fallback hides stale EMOS from
+    the watchdog" and "one blip replaces a fresh EMOS row". Declined: site
+    label (`forecast.py` appends "(live NWP ensemble)", and CityGrid says
+    "EMOS issue" for fallback rows), retry/alt host, duplicate log line. CI
+    green; full suite 4374 passed.
+  - **Deploy:** attempt 1 refused itself (clone on detached HEAD; nothing ran).
+    Attempt 2 lost the host to a clean AWS poweroff at 16:51 PST mid-snapshot
+    (5th Spot stop since Nov 16). Pre-transfer recovery restored 13 timers and
+    released maintenance; it left an unhashed 19.9 GB snapshot, removed by
+    hand (same rule as the 6 h reclaim; no process, no marker). Attempt 3
+    exit 1 only at the final health check: verified S3 backup
+    `paper_trading-20261120T005409Z` (integrity and foreign keys), build
+    record `f7daba021` clean, 13 timers, publish snapshot matched.
+    `FRESHNESS_MUTE_UNTIL` deleted after.
+  - **Live check 03:21 UTC:** the refresh served 51/60; 9 cities (mia to phx)
+    got `apple_fallback` for leads 1–2, and their lead 0 stayed EMOS-stale.
+    Freshness and scheduler health fail with "KMIA last served 7.2h ago". That
+    is the intended signal until Open-Meteo's US server serves again.
+  - **Still open:** Open-Meteo US outage (EU pin remains the instant fix if
+    the owner wants it); Spot stops interrupt long deploys (backup about 1.5
+    h); the deploy wrapper needs the clone on `main`, not a detached SHA.
+
+- **November 18–19 incident: Open-Meteo's US server flapped; 5 cities'
+  forecasts went about 5 h stale; restored 03:14 UTC Nov 19 by one manual
+  refresh. No code or config changed.**
+  - **Symptom:** `sfo-forecaster-refresh` exited 1 on every run from 22:43
+    UTC Nov 18, serving 24–45 of 60 targets. The cities first in the fetch
+    order lost each run: KMIA, KLAX, KMDW, KATL, KNYC last served 22:11 UTC;
+    KDFW–KAUS 01:12 UTC. Each failed city took exactly the #197 10 s cap.
+  - **Cause (external):** `api.open-meteo.com` resolves in the US to one OVH
+    address that stopped completing TCP/TLS (curl timeouts from host and Mac;
+    ping fine). Their EU server (GeoDNS answer for European subnets) answered
+    in 0.7 s throughout. Host reboots at 15:42 and 15:59 PST Nov 18 (Spot
+    stop/starts) recovered by themselves and are unrelated.
+  - **Fix:** at 03:13 UTC the US server answered again (0.08 s); one manual
+    start of the unit served 60/60 and exited 0. Every station's newest live
+    row 03:14 UTC; 0 failed units; 13 timers. Everything else (scan, settle,
+    monitor, publish, health) stayed green throughout.
+  - **Watchdog gap (fixed by #199, see above):** the freshness check used the
+    newest `fetched_at` over all stations, so it stayed OK while 5 cities
+    were 5 h stale.
+  - **If it recurs:** test `--resolve api.open-meteo.com:443:<EU address>`;
+    pinning that address in the host's `/etc/hosts` is a reversible stopgap
+    that needs the owner's OK and must be removed after.
+
+- **November 16–18 incident: live forecast stale about 6.6 h; root fix #197
+  deployed 13:15 UTC Nov 18.**
+  - **Reported as:** "the pc restart paused weather edge". Nothing runs on the
+    Mac: the research LaunchAgent is still disabled by the Oct 15 owner choice
+    and there are no scheduled tasks. The Mac restart did not touch AWS.
+  - **AWS:** the host rebooted at 00:06 and 01:14 PST Nov 16 (Spot-style
+    stop/starts) and came back by itself: 13 enabled timers active, scans,
+    settle, monitor and publish ran. Placement switches unchanged (Live 0, V7
+    target 0, M1 1, plus `PAPER_PLACE_RESEARCH_MOTION=1`, which the deployed
+    code does not read).
+  - **What stopped:** `sfo-forecaster-refresh` failed on most runs from 02:00
+    PST Nov 16 and on every run after the 13:10 PST (21:10 UTC) success. Each
+    failure was the Nov 14 Open-Meteo stall: CLI step done, 300 s of silence,
+    exit 1. The host still runs `_HTTP_TIMEOUT = 45.0`, so #197
+    (`28f24bcef`) was never deployed. Note: the host journal is in PST.
+  - **Done 03:48 UTC Nov 17:** started the unit once by hand (same job as the
+    timer). It served 60/60 targets for 20 cities and exited 0; newest live
+    EMOS `fetched_at` 03:48:28 UTC. Open-Meteo answered in 0.08 s from host
+    and Mac at that time.
+  - **Deploy of #197 authorized by the owner, then blocked (nothing run):**
+    the paper DB is 26.6 GiB with 0 free pages and the disk has 18 GB free;
+    the same-volume backup gate needs DB + 1 GiB. Offhost mode is not set up
+    (`.local/offhost-backup/` empty, needs fresh cost/egress evidence). The
+    nightly prune still logs `SFO_PRUNE_MODE=archive-only`, so nothing is
+    deleted and the DB grows about 0.7 GB/day (22 GB Nov 9): the disk fills
+    in roughly 3–4 weeks regardless. Options put to the owner: grow the EBS
+    volume, or delete archived rows plus `compact_paper_db.sh`, then deploy.
+    Until #197 is deployed the refresh can stall again.
+  - **Disk grown (owner chose it), 05:41 UTC Nov 18:** root volume
+    `weatheredge-spot-root` modified 60 → 80 GiB gp3 in the console (IOPS
+    and throughput unchanged; about +$1.60/month), then `growpart` +
+    `resize2fs` online: `/` is 77G with 36G free. The old server's 64 GiB
+    volume was not touched. `/etc/weatheredge.env.pre-28f24bcef` backup made.
+  - **Deployed `28f24bcef` (#197), 10:50–13:15 UTC Nov 18,** guarded
+    `sync_to_box.sh` from a clean clone, exit 0. Verified off-host backup
+    `paper_trading-20261118T105113Z` (S3 round trip, integrity and foreign
+    keys); the local snapshot was removed after, 36G still free. All 13 timers
+    restored, watchdog last. Checked after: build record clean, no failed
+    units, first refresh served 60/60 and exited 0, new freshness check `OK:
+    live EMOS forecast fresh`, publish 13:14:59 UTC, gh-pages commit names the
+    SHA. `FRESHNESS_MUTE_UNTIL` deleted.
+  - **Benign deploy warning:** the dead-man's cron tick saw the maintenance
+    marker released at 13:15:01 and stood down (removes its own script), so
+    the deploy's final beat/disarm logged `deploy_deadman.sh: command not
+    found`. `last-action` says `outcome=stood-down`; no dead-man left on the
+    box. Its "deploy is revoked" note is the stand-down's standard text.
+  - **Still open:** Google Weather client-error breaker is open (12 HTTP 4xx
+    today: key, entitlement or billing on the Google Cloud side). Prune is
+    still `archive-only`, so the DB keeps growing about 0.7 GB/day.
+  - **Dead-man gap (not fixed):** `deploy_deadman.sh` `probe_pre_transfer_tree`
+    scans `forecaster/.venv`; 2,221 package files written one minute after
+    the Nov 9 `build_info.json` make it answer `mixed`, so a lost deploy host
+    in `pre-transfer` would stay dark instead of auto-restoring. Fix: exclude
+    `.venv` from both `find`s.
+
+- **November 14 strategy-policy change (owner authorized in chat): Live and V7
+  paper entries paused; M1 unchanged.**
+  - **Why:** the Nov 12 examination found model-vs-market entries lose about
+    8% of stake. This is the first of its owner decisions to be applied.
+  - **Change, 04:41:06 UTC:** in the production settings file,
+    `PAPER_PLACE_LIVE` and `PAPER_PLACE_RESEARCH_TARGET` went from 1 to 0.
+    `PAPER_PLACE_RESEARCH_M1` stays 1. No code, deploy or restart; the scan
+    reads the file on each run. A root-only backup sits beside the file with
+    the suffix `.bak-20261114T044106Z`. To undo, set both back to 1.
+  - **Verified 04:45 and 04:50 UTC scans:** both logged the Live and the
+    research-target "shadow mode" lines, M1 logged "placing" for 20 cities,
+    exit 0, both success stamps written. No order was created after the
+    change. Scheduler health, freshness and the monitor exited 0; 13 timers.
+    The scan unit has no drop-in or `Environment=` override.
+  - **Open at the switch:** Live had none. V7 had two filled positions and no
+    resting quote, so nothing could fill late. The monitor and settle jobs do
+    not read these switches and still manage them. M1 had 24 open.
+  - **Reviewed first:** five read-only reviewers tried to refute the plan
+    against the code and each finding was rechecked; no blocker. Known side
+    effects, none fixed:
+    - The site still says "Scanning" and "Entry scanner active" for Live and
+      V7 (`AccountCards.tsx`, `status_alerts.py`); nothing publishes the
+      switch state.
+    - Live shadow rows are journaled `approved=1` without the entry gate or
+      the daily-loss pause, so analytics that filter on approved count them.
+      V7 shadow rows say "research order admission disabled".
+    - With Live off, a failed Kalshi listing lookup makes the Live journal
+      use clock-derived target dates instead of skipping.
+    - Live's loss breaker looks back 21 days, so a long pause lets old
+      results age out before any resume.
+    - A rebuilt host installs the example settings with every placement
+      switch at 0, which would also stop M1.
+  - **Not done:** `STRATEGY_BEHAVIOR_VERSION` was not rotated (no code
+    changed). Nothing on the site says the accounts are paused.
+  - **Forecast refresh outage, diagnosed 05:50 UTC Nov 14 (not fixed):**
+    `sfo-forecaster-refresh` exited 1 on most runs from about 00:00 UTC Nov 13
+    and on every run from 22:00 UTC Nov 13. Every city's live EMOS forecast
+    was last served at 21:11 UTC Nov 13, so the forecast was about 8.6 h old
+    at 05:48 UTC.
+    - **Cause:** Open-Meteo's forecast API intermittently stalls connections.
+      The all-city EMOS step (`emos_forecast.py --serve-rolling`, run as a
+      subprocess of `google_weather_cache.py --cities sfo`) makes one request
+      per city, 20 in a row, each with a 45 s timeout
+      (`fetch_live_model_forecasts_multi`, `nwp_archive._HTTP_TIMEOUT`). One
+      stall uses up the 300 s subprocess cap
+      (`google_multicity_refresh._BASELINE_SUBPROCESS_TIMEOUT_SECONDS`), the
+      step is killed, and the unit exits 1. In 72 h, 31 runs took exactly
+      300 s against 6–20 s normally.
+    - **Evidence:** the 05:41 UTC run was caught live, single-threaded and in
+      `ppoll` on an open HTTPS connection to `api.open-meteo.com` with a 45 s
+      timeout. At 05:43 UTC curl could not connect from the host or from the
+      Mac; from 05:46 every request answered in about 0.08 s, including the
+      production Python call. The 05:45 run had already failed.
+    - **Why nothing showed it:** the killed subprocess loses its buffered
+      output and `run_cli` never prints the error type, so the log shows only
+      the unrelated Google 4xx breaker line. The freshness watchdog checks
+      `weather.db`'s file mtime, which the hourly NWS writes keep fresh, not
+      the age of the served forecast.
+    - **Fix proposed, not made:** a 10 s per-city timeout, `-u` on the
+      subprocess plus printing the error type, and a freshness check on the
+      newest live EMOS `fetched_at`. Ships through a PR plus a backend deploy.
+
+- **November 12 core examination (material audit; nothing changed in code or
+  on production; every decision below waits for the owner):**
+  - **Asked:** why the forecast feels inaccurate and paper money is lost; raise
+    accuracy by any means; make trading profitable with a steady and a
+    high-risk profile.
+  - **Method:** pass 1, seven read-only agents (forecast code, forecast
+    accuracy, trading code, P&L forensics, three web researchers). Pass 2, four
+    pre-registered back-tests, each re-run by an independent reviewer; all four
+    came back CONFIRMED. Data: the Nov 1 journal copy and Nov 7 weather copy
+    under `.local/`, plus public exchange history (hourly candles for all
+    70,072 settled daily-high markets, 2022-04-27 to 2026-11-10). Evidence,
+    scripts and both raw workflow results are in `.local/core-exam-20261112/`.
+  - **Root cause of the trading result:** the market price is a better forecast
+    than the model, and the model adds nothing to it. Day-ahead MAE is 1.25°F
+    for the market-implied mean against 1.50°F served. Walk-forward pool weight
+    on the model is 0.00–0.03 in every bucket from 42 to 15 hours before
+    settlement, also for every upgraded model tested. Buying every leg with
+    model edge ≥2c/5c/10c lost 8.0%/8.4%/7.4% of stake. 1,688 resolved lots
+    net +$41.85, CI [−$315, +$428].
+  - **Listing hour:** the model has information only in a market's first
+    minutes, on a 9c-wide near-empty book. Taker rules at 0/2/4/6/8c returned
+    −1.7% / −9.0% / −13.9% / −8.8% / 0.0%; resting bids lost about 10% with
+    adverse selection. Do not build a listing-hour strategy.
+  - **Only positive signal (M1 family):** over 4.5 years the rule nets −0.5%
+    [−1.9, +0.9]. It is positive only in 2026, after spreads fell to about 1c:
+    +4.6% [+1.7, +7.4], YES legs on mid-priced brackets. It is fading: since
+    July 1 it is +1.8% at the quoted ask and −0.5% with a one-hour fill delay;
+    1c of slippage removes about half. Forward estimates on $2,000: steady
+    ($10 flat, ≤$20 per city-event, ≤$100 per date) $0–90 a month; high-risk
+    (same entries, quarter-Kelly on half the edge, ≤$90 per leg, ≤$300 per
+    date) $0–230 a month with a 13–24% chance of being down $500 within 90
+    days. Telling it from zero needs 400+ trading dates. Cheap YES (≤10c) loses
+    41–55% in every year; fading longshots and 90–99c favourites net about
+    zero as taker trades.
+  - **Forecast findings:**
+    - Next-day MAE as issued is 1.43–1.49°F with no bias; it beats NBM station
+      guidance (1.80°F).
+    - Pooling the market-implied mean into the *published* forecast cuts MAE by
+      0.13 / 0.23 / 0.25°F at 09h / 15h / 21h the day before and 0.32 / 0.43 /
+      0.27°F at 09h / 12h / 15h on the day. It cannot be a trading input.
+    - Evening carry-over of that day's error: −0.055°F [−0.068, −0.043] at lead
+      1 for issues after about 17–20h local.
+    - Not worth shipping: ridge weights (gain was all March; worse at lead 2
+      and on real autumn vintages), online aggregation, NBM bulletins, extra
+      models. Student-t(6) is a small log-loss gain.
+  - **Apple nudge, production read-only query 12:50 UTC:** on settled targets
+    since Nov 9 the nudge averaged −0.62°F. Lead 1 (n=40): bias −0.33 → −0.96,
+    MAE 1.46 → 1.69. Lead 2 (n=20): bias −0.04 → −0.66, MAE 1.49 → 1.75. Two
+    target dates only. Likely cause: `forecaster/apple_weatherkit.py`
+    `live_highs` serves the max of Apple's hourly values, not its daily high.
+  - **Open-Meteo:** its pages list HRRR and ICON Global/EU/D2 as discontinued
+    2026-11-30. `icon_seamless` carries no notice. Check its rows on Dec 1; the
+    forecast serves with 6 of 8 models.
+  - **Safety state:** paper only. No repo file other than this one was edited,
+    nothing was committed or deployed, and production was read once.
+  - **Remaining (owner decisions):** switch Apple off or wait the three weeks
+    set on Nov 9; stop model-vs-market entries in Live and V7; keep M1 as the
+    steady profile and decide whether V7 becomes the high-risk M1 sizing;
+    publish the market-pooled forecast; add evening carry-over. Trading or
+    forecast changes rotate `STRATEGY_BEHAVIOR_VERSION`.
+
+- **November 10–11 incident (resolved Nov 11 03:33 UTC by the owner fixing
+  GitHub billing): public site frozen by a GitHub billing lock, the second in
+  four days.**
+  - **Recovery verified 04:01 UTC Nov 11:** Pages deploys succeed from 03:33
+    UTC, the public manifest was 9 minutes old, a manual freshness run exited
+    0, scheduler health logged "scheduler and publication health verified", 0
+    failed units, 13 timers. The live page showed Nov 10 intraday highs and Nov
+    9 settlements with no console errors.
+  - **Symptom:** the public manifest stayed at 08:02 UTC Nov 10.
+    `sfo-forecast-freshness` failed every run ("publication manifest is
+    stale") and `sfo-scheduler-health` failed with "public propagation did not
+    converge". No alert reached the owner because alerts have no destination.
+  - **Cause:** every "Deploy GitHub Pages" job from 08:12 UTC Nov 10 to 03:24
+    UTC Nov 11 carried GitHub's annotation "The job was not started because
+    your account is locked due to a billing issue" and ran no steps. The host
+    stayed healthy and kept pushing `gh-pages` about every 10 minutes. The Nov
+    6 lock had the same cause (Pages failures 09:12 UTC Nov 6 to 01:23 UTC
+    Nov 7).
+  - **Not WeatherEdge usage:** the billing API shows the free plan, every
+    Actions line at net $0 (public repo) and no Copilot premium requests.
+  - **What GitHub showed (read in the owner's signed-in browser, Nov 11):**
+    the Licensing page said "This account is disabled because we have not been
+    able to charge it for another month" and asked for a payment method update.
+    Security log: Nov 6 01:03 PST `billing.lock` by GitHub System (the academic
+    coupon had expired and no payment method was on file, per GitHub's email);
+    Nov 6 17:24 PST card added and `billing.unlock`; Nov 9 23:57 PST
+    `billing.lock` again, raised in the owner's own session. Payment history
+    was empty, all five $0 budgets showed "Usage blocked", and no GitHub email
+    had arrived since Nov 8. The owner fixed billing; the exact failed charge
+    was never seen, so the lock could recur.
+  - **Host check, 03:00 UTC Nov 11:** 13 timers; the freshness unit was failed
+    and scheduler health had failed 57 times in 24 h; 288 of 288 scans OK in 24 h, disk 60%. Four Spot stop/starts since
+    Nov 9 (about a minute each) recovered on their own.
+  - **If it recurs:** nothing to run on the host after the unlock. The next
+    push triggers the Pages workflow within 10 minutes.
+  - **Minor, not fixed:** `sfo-forecaster-refresh` exited 1 twice in 8 days
+    (Nov 8 17:11 and Nov 10 05:11 PST) with 45 and 48 of 60 targets served;
+    the next run served 60 both times.
 
 - **November 9 Apple WeatherKit release (owner authorized in chat):**
   - **Decision:** Google has returned 403 since Sept 2 and Apple had zero weight,
@@ -226,11 +551,11 @@ operational claim; all production observations below are dated snapshots.
   - **Archived V6 and older:** keep their real $1,000 history; never restate
     them. All accounts remain paper only.
 - **November 6 snapshot (billing resolved; capital superseded November 7):**
-  - **Incident, then open:** GitHub locked the owner's account over billing at
+  - **Incident, resolved Nov 7 01:23 UTC:** GitHub locked the owner's account over billing at
     about 09:05 UTC. No Actions job could start, so CI could not run and Pages
     stayed frozen at the 09:02 UTC publication. The host was healthy and kept
-    pushing to `gh-pages`; public-site recovery after billing clearance has
-    not been reverified here.
+    pushing to `gh-pages`. Pages deploys succeeded again from 01:23 UTC Nov 7,
+    after a card was added (see the Nov 10–11 incident above).
   - **Owner decisions (capital superseded November 7):** merge #162 and M1 after
     CI and deploy this one release, paper only. V7 and M1 open at $10,000; Live
     stays $1,000. Archive first, then the nightly job may delete archived,

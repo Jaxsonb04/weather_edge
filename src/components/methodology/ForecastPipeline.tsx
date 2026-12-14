@@ -85,13 +85,13 @@ export function ForecastPipeline() {
       </section>
 
       <Finding label="One method, many markets">
-        The same {modelSample == null ? "multi-model" : <><strong className="tnum">{modelSample}</strong>-member</>} ensemble runs in{" "}
+        The same {modelSample == null ? "multi-model" : <><strong className="tnum">{modelSample}</strong>-member</>} ensemble ran in{" "}
         <strong>{typeof cityCount === "number" ? <span className="tnum">{cityCount}</span> : "every"}</strong>{" "}
         {typeof cityCount === "number" && cityCount !== 1 ? "markets" : "market"}, calibrated per city and settled on each
         station's NWS report. The LSTM study and marine-layer features are <strong>{flagshipName} research layers</strong>; the
         SFO publication may serve the shared EMOS mean as a fallback.
         {nonFlagshipCount != null && nonFlagshipCount > 0 && (
-          <> The other <strong className="tnum">{nonFlagshipCount}</strong> cities have a short operational record so far.</>
+          <> The other <strong className="tnum">{nonFlagshipCount}</strong> cities have a shorter operational record.</>
         )}
       </Finding>
 

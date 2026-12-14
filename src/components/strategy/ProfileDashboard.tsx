@@ -3,6 +3,7 @@ import { Chip } from "@heroui/react/chip";
 import { Widget } from "@heroui-pro/react/widget";
 import { Icon } from "@iconify/react/offline";
 import { pct } from "../../lib/data";
+import { ARCHIVED_AT } from "../../lib/archive";
 import { usePublication } from "../../lib/publication";
 import { dayRange, incidentsForDays, shortDay, trailingNoEntryRun } from "../../lib/incidents";
 import {
@@ -245,7 +246,7 @@ export function ProfileDashboard({ s, p }: { s: StrategyLab; p: ProfileEntry }) 
                 }
               />
               <Stat label="Open risk" value={currentStateAvailable ? money(sum?.open_risk ?? 0, { sign: "negative-only" }) : "Unavailable"} />
-              <Stat label="Candidates now" value={currentStateAvailable ? `${p.status?.latest_signal_count ?? 0}` : "Unavailable"} />
+              <Stat label={ARCHIVED_AT ? "Candidates, final scan" : "Candidates now"} value={currentStateAvailable ? `${p.status?.latest_signal_count ?? 0}` : "Unavailable"} />
             </Widget.Content>
           </Widget>
         </div>
