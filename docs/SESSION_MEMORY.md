@@ -1,6 +1,6 @@
 # WeatherEdge Session Memory
 
-Last updated: 2026-12-13 (project wrapped up: pipeline stopped, every AWS resource deleted, final site published as a frozen snapshot)
+Last updated: 2027-01-01 (final site redesigned as a story and republished; still a frozen snapshot, AWS stays deleted)
 
 **Production no longer exists.** There is nothing to revalidate on AWS. The
 only copy of the production data is `.local/final-archive-20261213/`.
@@ -15,6 +15,27 @@ This is the rolling cross-session handoff. Recheck AWS before making a current
 operational claim; all production observations below are dated snapshots.
 
 ## Session Brief
+
+- **January 1, 2027: the final site now tells the story (#206, `7df289cb4`;
+  published as gh-pages `9cd975059`, owner authorized both in chat).**
+  - **What changed:** a Story front page (achievements, the four biggest
+    problems, the final roadblock, why it is hard to scale, lessons), a warm
+    cream and charcoal palette, Bricolage Grotesque and Instrument Sans, and
+    charts read by pointer, touch or keys. Overview, Methodology and the Strategy
+    Lab keep every feature. App files only: the final runtime JSON is unchanged.
+  - **Owner's taste:** rejected a bright sky-blue version with an animated map.
+    Keep the original style, warm and soft; motion answers the pointer.
+  - **Where the Story's model figures come from:** the November 12 examination of
+    1,688 resolved lots (June 10 to October 27): the model gave its trades 90.1%,
+    79.8% won, average cost 78.7%. The other figures are in this file or in
+    `src/lib/story.ts`.
+  - **Front-page budget:** CI caps the first download at 300 KiB of JavaScript.
+    The season chart is plain SVG and the stat tiles use HeroUI's KPI classes,
+    because Recharts alone pushed the page to 361 KiB; it is now 248 KiB.
+  - **Republishing:** build, then replace only `assets/`, `.vite/`, `index.html`
+    and `favicon.svg` on `gh-pages`. `public/` lacks some final JSON.
+  - **Open:** the link-preview image still shows the old look. Safari, a real
+    phone and a screen reader were not tested.
 
 - **December 13: WeatherEdge wrapped up (owner request in chat). AWS is gone;
   the site is a frozen final snapshot with a forecast-vs-settled track record.**
