@@ -63,6 +63,8 @@ export function useTemperature() {
       /** A market bracket label ("67° to 68°") is Fahrenheit contract wording, never
           converted; in °C mode it gets an explicit °F so it can't read as Celsius. */
       bracket: (label: string | null | undefined) => (!label ? "—" : unit === "C" ? (label.includes("°") ? label.replace(/°/g, "°F") : `${label}°F`) : label),
+      /** A difference with its zeros kept, for figures read side by side: "1.50°F". */
+      fixed: (df: number, digits = 2) => `${roundTo(delta(df), digits).toFixed(digits)}${symbol}`,
       toggle: () => setUnit(unit === "C" ? "F" : "C"),
       abs,
       round: roundTo,

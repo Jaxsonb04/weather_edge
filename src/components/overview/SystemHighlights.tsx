@@ -51,7 +51,7 @@ export function SystemHighlights() {
           Read the methodology
         </LinkButton>
         <LinkButton href="#/lab" variant="ghost" external={false}>
-          See the paper accounts <Icon icon="solar:arrow-right-linear" aria-hidden="true" />
+          See the paper accounts <Icon icon="solar:arrow-right-linear" className="nudge" aria-hidden="true" />
         </LinkButton>
       </div>
     </div>

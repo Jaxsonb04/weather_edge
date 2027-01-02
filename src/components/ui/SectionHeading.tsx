@@ -21,7 +21,7 @@ export function SectionHeading({ title, sub, info, action, id, as: Tag = "h2", c
     <div className={`mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 ${className ?? ""}`.trim()}>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex items-center gap-1">
-          <Tag id={id} className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+          <Tag id={id} className={`font-semibold tracking-tight text-foreground ${Tag === "h2" ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`}>
             {title}
           </Tag>
           {info}

@@ -4,6 +4,8 @@ import { useResource } from "./data";
     (`scripts/build_forecast_track_record.py`). A static committed file. */
 export type Lead = "1" | "2";
 
+export const LEAD_WORD: Record<Lead, string> = { "1": "next-day", "2": "two-day" };
+
 export interface LeadStats {
   n: number;
   mae_f: number;
@@ -66,4 +68,33 @@ export function histogramSummary(
     `${pct(cold)} of forecasts were too cold, ${pct(warm)} too warm; ` +
     `${stats.within_2f_pct.toFixed(1)}% were within ${diff(2)} of the settled high.`
   );
+}
+
+/** Each city's settled highs, averaged by week, as an SVG path in a `width` x
+    `height` box scaled to that city's own range. Keyed by slug. */
+export function seasonPaths(days: TrackDay[] | undefined, width: number, height: number): Map<string, string> {
+  const highs = new Map<string, number[]>();
+  for (const day of days ?? []) {
+    const list = highs.get(day.c);
+    if (list) list.push(day.a);
+    else highs.set(day.c, [day.a]);
+  }
+  const paths = new Map<string, string>();
+  for (const [slug, daily] of highs) {
+    const values: number[] = [];
+    for (let i = 0; i < daily.length; i += 7) {
+      const week = daily.slice(i, i + 7);
+      values.push(week.reduce((sum, v) => sum + v, 0) / week.length);
+    }
+    if (values.length < 2) continue;
+    const low = Math.min(...values);
+    const range = Math.max(...values) - low || 1;
+    paths.set(
+      slug,
+      values
+        .map((v, i) => `${i ? "L" : "M"}${((i / (values.length - 1)) * width).toFixed(1)} ${((1 - (v - low) / range) * height).toFixed(1)}`)
+        .join(""),
+    );
+  }
+  return paths;
 }

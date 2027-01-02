@@ -31,7 +31,7 @@ function Reading({ value: valueF, color }: { value: number | null; color?: strin
   const value = valueF == null ? null : temperature.round(temperature.abs(valueF), 0);
   return (
     <p
-      className="tnum flex items-start text-[5rem] font-semibold leading-none tracking-tighter sm:text-[5.5rem]"
+      className="tnum flex items-start font-display text-[5rem] font-semibold leading-none tracking-tighter sm:text-[5.5rem]"
       style={color ? { color } : undefined}
     >
       {value == null ? "—" : (

@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { Skeleton } from "@heroui/react/skeleton";
+import { SharedElement, SharedElementTransition } from "react-aria-components";
 import {
   cityFreshness,
   cityNextForecast,
@@ -11,9 +13,12 @@ import {
   type Target,
 } from "../../lib/data";
 import { usePublication } from "../../lib/publication";
+import { seasonPaths, useTrackRecord } from "../../lib/trackRecord";
 import { useTemperature } from "../../lib/units";
 
 const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5";
+/** The season line's drawing box, px. */
+const SEASON = { width: 84, height: 32 };
 const DOT_TONE: Record<string, string> = {
   success: "bg-success",
   warning: "bg-warning",
@@ -90,12 +95,15 @@ function CityCard({
   onSelect,
   currentStateAvailable,
   intradayLock,
+  season,
 }: {
   city: City;
   isActive: boolean;
   onSelect: () => void;
   currentStateAvailable: boolean;
   intradayLock: IntradayLock | null;
+  /** SVG path of the season's settled highs; absent until the record loads. */
+  season?: string;
 }) {
   const temperature = useTemperature();
   const fc = cityNextForecast(city);
@@ -124,12 +132,12 @@ function CityCard({
       type="button"
       aria-pressed={isActive}
       onClick={onSelect}
-      className={`flex h-full w-full cursor-pointer flex-col gap-3 rounded-2xl p-4 text-left shadow-surface transition-[translate,scale,background-color] duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 ${
-        isActive
-          ? "bg-surface ring-2 ring-accent"
-          : "bg-surface hover:bg-surface-hover"
+      className={`city-card relative flex h-full w-full cursor-pointer flex-col gap-3 rounded-2xl p-4 text-left shadow-surface transition-[translate,scale,background-color] duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 ${
+        isActive ? "z-10 bg-surface" : "bg-surface hover:bg-surface-hover"
       }`}
     >
+        {/* One ring for the whole grid: it slides from the old card to this one. */}
+        <SharedElement name="city" isVisible={isActive} aria-hidden="true" className="slide-marker inset-0 rounded-2xl ring-2 ring-accent" />
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">{city.name ?? "—"}</p>
@@ -144,7 +152,7 @@ function CityCard({
         </div>
 
         <div>
-          <div className="flex items-baseline gap-1.5">
+          <div className="relative flex items-baseline gap-1.5">
             {fc && display ? (
               <>
                 <span
@@ -161,6 +169,15 @@ function CityCard({
               </>
             ) : (
               <span className="text-3xl font-semibold leading-none text-muted">—</span>
+            )}
+            {season && (
+              <svg
+                aria-hidden="true"
+                viewBox={`-2 -2 ${SEASON.width + 4} ${SEASON.height + 4}`}
+                className="season-line absolute bottom-0 right-0 h-9 w-[5.5rem] max-w-[52%] text-muted"
+              >
+                <path d={season} pathLength={1} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
+              </svg>
             )}
           </div>
           <p className="mt-1.5 text-xs text-muted">
@@ -254,6 +271,8 @@ interface CityGridProps {
 export function CityGrid({ data, error, selected, onSelect, intradayLock = null }: CityGridProps) {
   const { operational } = usePublication();
   const currentStateAvailable = operational.state === "fresh";
+  const { data: record } = useTrackRecord();
+  const seasons = useMemo(() => seasonPaths(record?.days, SEASON.width, SEASON.height), [record]);
   if (!data) {
     if (error) return <ErrorNote detail={error} />;
     return (
@@ -268,19 +287,22 @@ export function CityGrid({ data, error, selected, onSelect, intradayLock = null 
   if (!cities.length) return <EmptyNote />;
   return (
     <div className={GRID} role="group" aria-label="City coverage — select a city">
-      {cities.map((c) => {
-        const slug = c.slug ?? c.series_ticker;
-        return (
-          <CityCard
-            key={slug}
-            city={c}
-            isActive={slug === selected}
-            onSelect={() => onSelect(slug)}
-            currentStateAvailable={currentStateAvailable}
-            intradayLock={intradayLock}
-          />
-        );
-      })}
+      <SharedElementTransition>
+        {cities.map((c) => {
+          const slug = c.slug ?? c.series_ticker;
+          return (
+            <CityCard
+              key={slug}
+              city={c}
+              isActive={slug === selected}
+              onSelect={() => onSelect(slug)}
+              currentStateAvailable={currentStateAvailable}
+              intradayLock={intradayLock}
+              season={seasons.get(slug)}
+            />
+          );
+        })}
+      </SharedElementTransition>
     </div>
   );
 }

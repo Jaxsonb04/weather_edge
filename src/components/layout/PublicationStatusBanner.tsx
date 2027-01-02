@@ -27,16 +27,15 @@ function publicationAge(iso: string | null, now: number): string | null {
   return `${hours}h${remainder ? ` ${remainder}m` : ""} ago`;
 }
 
-/** The archived site's one notice: the project has ended and this is its last
-    publish. It replaces every freshness state, since nothing will publish again. */
+/** The archived site's one notice: the numbers below are the last publish. It replaces every freshness state, since nothing will publish again. */
 function ArchivedNotice() {
   return (
     <div role="note" className="border-b border-separator bg-surface-secondary">
       <div className="mx-auto flex w-full max-w-6xl items-start gap-2.5 px-4 py-2.5 text-sm sm:px-6 lg:px-8">
         <Icon icon="solar:info-circle-linear" className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
         <p className="leading-relaxed text-muted">
-          <span className="font-semibold text-foreground">WeatherEdge has ended.</span> Forecasts and paper trading ran
-          June to December 2026; this is the final snapshot from December 13, 2026.
+          <span className="font-semibold text-foreground">Final snapshot, December 13, 2026.</span>{" "}
+          <a href="#/story" className="text-[color:var(--accent-text)] underline underline-offset-4">Read the story</a>
         </p>
       </div>
     </div>

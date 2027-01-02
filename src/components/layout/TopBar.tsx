@@ -5,6 +5,7 @@ import { Tooltip } from "@heroui/react/tooltip";
 import { buttonVariants } from "@heroui/styles";
 import { Segment } from "@heroui-pro/react/segment";
 import { Icon } from "@iconify/react/offline";
+import { SharedElement, SharedElementTransition } from "react-aria-components";
 import { ROUTES, type Route } from "../../lib/useHashRoute";
 import type { ThemeMode } from "../../lib/theme";
 import { useTemperature, type TempUnit } from "../../lib/units";
@@ -21,35 +22,42 @@ interface TopBarProps {
 }
 
 const routeDescriptions: Record<Route, string> = {
+  story: "What I built and what I learned",
   overview: "Final forecasts by city",
   methodology: "How the forecast is built",
   lab: "Paper accounts and trades",
 };
 
-/** The three routes as plain text links. The current one is marked by a line
-    that sits on the header's bottom border, under its label. Each link fills
+/** The routes as plain text links. The current one is marked by a line
+    that sits on the header's bottom border, under its label, and slides there
+    from the last one. Each link fills
     the bar's height so the line can reach that border; the focus ring stays
     on the label. */
 function PrimaryNav({ route }: { route: Route }) {
   return (
     <nav aria-label="Primary navigation" className="hidden items-stretch self-stretch md:flex">
-      {ROUTES.map((item) => (
-        <a
-          key={item.id}
-          href={`#/${item.id}`}
-          aria-current={route === item.id ? "page" : undefined}
-          className={`group relative flex items-center whitespace-nowrap text-sm font-medium no-underline outline-none transition-colors ${
-            route === item.id ? "text-foreground" : "text-muted hover:text-foreground"
-          }`}
-        >
-          <span className="rounded-md px-3 py-1.5 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[color:var(--focus)]">
-            {item.label}
-          </span>
-          {route === item.id && (
-            <span aria-hidden="true" className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-foreground" />
-          )}
-        </a>
-      ))}
+      <SharedElementTransition>
+        {ROUTES.map((item) => (
+          <a
+            key={item.id}
+            href={`#/${item.id}`}
+            aria-current={route === item.id ? "page" : undefined}
+            className={`group relative flex items-center whitespace-nowrap text-sm font-medium no-underline outline-none transition-colors ${
+              route === item.id ? "text-foreground" : "text-muted hover:text-foreground"
+            }`}
+          >
+            <span className="rounded-md px-3 py-1.5 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[color:var(--focus)]">
+              {item.label}
+            </span>
+            <SharedElement
+              name="nav-line"
+              isVisible={route === item.id}
+              aria-hidden="true"
+              className="slide-marker -bottom-px left-3 h-0.5 w-[calc(100%-1.5rem)] rounded-full bg-accent"
+            />
+          </a>
+        ))}
+      </SharedElementTransition>
     </nav>
   );
 }
@@ -103,7 +111,7 @@ export function TopBar({ mode, onToggleTheme, onOpenCommand, menuOpen, onMenuOpe
           <span className={`menu-mark ${menuOpen ? "is-open" : ""}`} aria-hidden="true"><span /><span /></span>
         </button>
 
-        <a href="#/overview" aria-label="WeatherEdge overview" className="mr-2 flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--focus)]">
+        <a href="#/story" aria-label="WeatherEdge story" className="mr-2 flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--focus)]">
           <img
             src={`${import.meta.env.BASE_URL}favicon.svg`}
             alt=""

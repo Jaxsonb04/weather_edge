@@ -6,7 +6,7 @@ export type ThemeMode = "dark" | "light";
 type ThemePreference = ThemeMode | "system";
 
 /** Must stay in step with the two media-scoped tags in index.html. */
-const THEME_COLOR = { dark: "#0c1310", light: "#f3f7f1" } as const;
+const THEME_COLOR = { dark: "#241e1b", light: "#f8f3ec" } as const;
 
 function applyMode(mode: ThemeMode) {
   document.documentElement.classList.toggle("dark", mode === "dark");

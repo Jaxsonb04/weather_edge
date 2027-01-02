@@ -1,21 +1,19 @@
-import { useMemo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Skeleton } from "@heroui/react/skeleton";
 import { BarChart } from "@heroui-pro/react/bar-chart";
-import { ChartTooltip } from "@heroui-pro/react/chart-tooltip";
-import { LineChart } from "@heroui-pro/react/line-chart";
 import { Segment } from "@heroui-pro/react/segment";
 import { Widget } from "@heroui-pro/react/widget";
-import { round1, shortDateUTC } from "../../lib/data";
 import { dayRange } from "../../lib/incidents";
-import { biasWording, histogramSummary, useTrackRecord, type Lead } from "../../lib/trackRecord";
+import { biasWording, histogramSummary, LEAD_WORD, useTrackRecord, type Lead, type TrackRecord as TrackRecordData } from "../../lib/trackRecord";
 import { useTemperature } from "../../lib/units";
 import { useChartDraw } from "../../lib/useChartDraw";
-import { CitySelect } from "./CitySelect";
+import { useScrub } from "../../lib/useScrub";
+import { CityTrackChart } from "./CityTrackChart";
+import { AnimatedNumber } from "../ui/AnimatedNumber";
+import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Stat } from "../ui/Stat";
 import "../../styles/pro-track-record.css";
-
-const LEAD_WORD: Record<Lead, string> = { "1": "next-day", "2": "two-day" };
 
 /** A signed difference with a real minus sign: "+1.1°", "−0.6°", "0°". */
 const signed = (text: string) => (text.startsWith("-") ? `−${text.slice(1)}` : text === "0°" ? text : `+${text}`);
@@ -30,14 +28,8 @@ export function TrackRecord({ selected, onSelect }: TrackRecordProps) {
   const { data, error } = useTrackRecord();
   const [lead, setLead] = useState<Lead>("1");
   const temperature = useTemperature();
-  const draw = useChartDraw();
   const diff = (df: number) => temperature.diff(df);
   const stats = data?.leads[lead];
-  const bins = data?.error_histogram[lead] ?? [];
-  const clip = data?.histogram_clip_f ?? 8;
-
-  const binLabel = (errorF: number) =>
-    errorF <= -clip ? `≤${signed(diff(-clip))}` : errorF >= clip ? `≥${signed(diff(clip))}` : signed(diff(errorF));
 
   return (
     <section id="track-record" aria-labelledby="track-record-title" className="min-w-0 scroll-mt-24">
@@ -68,7 +60,7 @@ export function TrackRecord({ selected, onSelect }: TrackRecordProps) {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+          <Reveal className="grid min-w-0 gap-4 lg:grid-cols-2">
             <Widget className="min-w-0">
               <Widget.Header>
                 <div className="flex min-w-0 flex-col gap-0.5">
@@ -83,29 +75,7 @@ export function TrackRecord({ selected, onSelect }: TrackRecordProps) {
                   <Stat label={`Within ${temperature.diff(1, 1, true)}`} value={`${stats.within_1f_pct.toFixed(1)}%`} />
                   <Stat label="Bias" value={biasWording(stats.bias_f, diff)} />
                 </div>
-                <div role="img" aria-label={histogramSummary(bins, stats, diff)}>
-                  <BarChart data={bins} height={200}>
-                    <BarChart.Grid vertical={false} />
-                    <BarChart.XAxis dataKey="error_f" tickMargin={8} interval={1} tickFormatter={(v: number | string) => binLabel(Number(v))} />
-                    <BarChart.YAxis width={40} tickFormatter={(v: number) => v.toLocaleString()} />
-                    <BarChart.Bar {...draw} dataKey="days" name="Days" fill="var(--accent)" radius={[3, 3, 0, 0]} />
-                    <BarChart.Tooltip
-                      content={({ active, payload }) => {
-                        if (!active || !payload?.length) return null;
-                        const row = payload[0]?.payload as { error_f: number; days: number };
-                        return (
-                          <ChartTooltip>
-                            <ChartTooltip.Header>Miss {binLabel(row.error_f)}</ChartTooltip.Header>
-                            <ChartTooltip.Item>
-                              <ChartTooltip.Label>Days</ChartTooltip.Label>
-                              <ChartTooltip.Value>{row.days.toLocaleString()}</ChartTooltip.Value>
-                            </ChartTooltip.Item>
-                          </ChartTooltip>
-                        );
-                      }}
-                    />
-                  </BarChart>
-                </div>
+                <ErrorHistogram data={data} lead={lead} />
                 <p className="text-xs leading-relaxed text-muted">
                   Each bar counts forecasts by their miss, rounded to the nearest whole °F. Left of zero, the
                   forecast was too cold; right of zero, too warm.
@@ -114,133 +84,89 @@ export function TrackRecord({ selected, onSelect }: TrackRecordProps) {
             </Widget>
 
             <CityTrackChart data={data} lead={lead} selected={selected} onSelect={onSelect} />
-          </div>
+          </Reveal>
 
-          <CityTable data={data} />
+          <Reveal>
+            <CityTable data={data} />
+          </Reveal>
         </div>
       )}
     </section>
   );
 }
 
-function CityTrackChart({
-  data,
-  lead,
-  selected,
-  onSelect,
-}: {
-  data: NonNullable<ReturnType<typeof useTrackRecord>["data"]>;
-  lead: Lead;
-  selected: string;
-  onSelect: (slug: string) => void;
-}) {
-  const temperature = useTemperature();
-  const draw = useChartDraw();
-  const options = useMemo(
-    () =>
-      [...data.cities]
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((c) => ({ slug: c.slug, name: c.name, series_ticker: c.station_id })),
-    [data.cities],
-  );
-  const city = data.cities.find((c) => c.slug === selected) ?? data.cities.find((c) => c.slug === "sfo") ?? data.cities[0];
-  const key = lead === "1" ? "p1" : "p2";
-  const rows = useMemo(
-    () =>
-      data.days
-        .filter((day) => day.c === city?.slug && typeof day[key] === "number")
-        .map((day) => {
-          const forecastF = day[key] as number;
-          return {
-            d: day.d,
-            forecastF,
-            settledF: day.a,
-            forecast: round1(temperature.abs(forecastF)),
-            settled: round1(temperature.abs(day.a)),
-          };
-        }),
-    [city?.slug, data.days, key, temperature],
-  );
+const PLOT = { left: 40, right: 8, top: 8, bottom: 28 };
 
-  // Whole-number ticks on a 5° (or 10°) grid; recharts' own picks were uneven.
-  const values = rows.flatMap((r) => [r.forecast, r.settled]);
-  const step = values.length && Math.max(...values) - Math.min(...values) > 30 ? 10 : 5;
-  const lo = values.length ? Math.floor((Math.min(...values) - 1) / step) * step : 0;
-  const hi = values.length ? Math.ceil((Math.max(...values) + 1) / step) * step : step;
-  const ticks = Array.from({ length: (hi - lo) / step + 1 }, (_, i) => lo + i * step);
-  const misses = rows.map((r) => r.forecastF - r.settledF);
-  const mae = misses.length ? misses.reduce((sum, m) => sum + Math.abs(m), 0) / misses.length : null;
-  const worstIdx = misses.reduce((best, m, i) => (Math.abs(m) > Math.abs(misses[best]) ? i : best), 0);
-  const label = rows.length
-    ? `${city?.name}: ${rows.length} ${LEAD_WORD[lead]} forecasts plotted as a line against the settled high as dots, ` +
-      `${shortDateUTC(rows[0].d)} to ${shortDateUTC(rows.at(-1)!.d)}. Average miss ${temperature.diff(mae, 1, true)}; ` +
-      `the largest was ${temperature.diff(Math.abs(misses[worstIdx]), 1, true)} too ${misses[worstIdx] < 0 ? "cold" : "warm"} on ${shortDateUTC(rows[worstIdx].d)}.`
-    : `${city?.name}: no scored ${LEAD_WORD[lead]} forecasts.`;
+const ErrorBars = memo(function ErrorBars({ data, lead }: { data: TrackRecordData; lead: Lead }) {
+  const temperature = useTemperature();
+  const draw = useChartDraw(lead);
+  const clip = data.histogram_clip_f;
+  const tick = (errorF: number) => {
+    const text = signed(temperature.diff(errorF));
+    return errorF <= -clip ? `≤${text}` : errorF >= clip ? `≥${text}` : text;
+  };
+  return (
+    <BarChart data={data.error_histogram[lead]} height={200} margin={{ top: PLOT.top, right: PLOT.right, bottom: 0, left: 0 }}>
+      <BarChart.Grid vertical={false} />
+      <BarChart.XAxis dataKey="error_f" height={PLOT.bottom} tickMargin={8} interval={1} tickFormatter={(v: number | string) => tick(Number(v))} />
+      <BarChart.YAxis width={PLOT.left} tickFormatter={(v: number) => v.toLocaleString()} />
+      <BarChart.Bar {...draw} dataKey="days" name="Days" fill="var(--accent)" radius={[3, 3, 0, 0]} />
+    </BarChart>
+  );
+});
+
+/** How many forecasts missed by how much. Pointing at a bar reads its count. */
+function ErrorHistogram({ data, lead }: { data: TrackRecordData; lead: Lead }) {
+  const temperature = useTemperature();
+  const chart = useRef<HTMLDivElement>(null);
+  const diff = (df: number) => temperature.diff(df);
+  const bins = data.error_histogram[lead];
+  const clip = data.histogram_clip_f;
+  const total = bins.reduce((sum, bin) => sum + bin.days, 0);
+  // Rests on the most common miss until someone points at another.
+  const [chosen, setChosen] = useState<number | null>(null);
+  const index = chosen ?? bins.reduce((best, bin, i) => (bin.days > bins[best].days ? i : best), 0);
+  const bin = bins[index];
+  const { active, props: scrub } = useScrub({ count: bins.length, index, onChange: setChosen, layout: "bands" });
+
+  // Marked on the drawn bars: re-rendering Recharts on every move would replace them.
+  useEffect(() => {
+    chart.current
+      ?.querySelectorAll(".recharts-bar-rectangle")
+      .forEach((bar, i) => bar.toggleAttribute("data-on", i === index));
+  });
+
+  const size = `${diff(Math.abs(bin.error_f))}${Math.abs(bin.error_f) >= clip ? " or more" : ""}`;
+  const meaning = bin.error_f === 0 ? "were right to the degree" : `were ${size} too ${bin.error_f < 0 ? "cold" : "warm"}`;
+  const share = `${((bin.days / total) * 100).toFixed(1)}%`;
 
   return (
-    <Widget className="min-w-0">
-      <Widget.Header className="flex-col items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <Widget.Title>{city?.name ?? "City"}, day by day</Widget.Title>
-          <Widget.Description>
-            {rows.length ? `${rows.length} days · average miss ${temperature.diff(mae, 1, true)}` : "No scored days"}
-          </Widget.Description>
+    <div className="flex flex-col gap-3">
+      <p aria-hidden="true" className="tnum flex items-baseline gap-2 text-sm text-muted">
+        <span className="text-2xl font-semibold tracking-tight text-foreground">
+          <AnimatedNumber quick value={bin.days} />
+        </span>
+        <span>
+          {meaning} · {share}
+        </span>
+      </p>
+      <div className="relative">
+        <div ref={chart} role="img" aria-label={histogramSummary(bins, data.leads[lead], diff)} className="histogram" data-active={active || undefined}>
+          <ErrorBars data={data} lead={lead} />
         </div>
-        <CitySelect cities={options} selected={city?.slug ?? selected} onSelect={onSelect} />
-      </Widget.Header>
-      <Widget.Content className="flex flex-col gap-3">
-        <Widget.Legend className="flex-wrap">
-          <Widget.LegendItem color="var(--accent)">{LEAD_WORD[lead]} forecast</Widget.LegendItem>
-          <Widget.LegendItem color="var(--color-foreground)">settled high</Widget.LegendItem>
-        </Widget.Legend>
-        <div role="img" aria-label={label}>
-          <LineChart data={rows} height={248} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-            <LineChart.Grid vertical={false} />
-            <LineChart.XAxis dataKey="d" tickMargin={8} minTickGap={28} tickFormatter={(v: string) => shortDateUTC(v)} />
-            <LineChart.YAxis width={40} domain={[lo, hi]} ticks={ticks} tickFormatter={(v: number) => `${v}°`} />
-            <LineChart.Line {...draw} dataKey="forecast" name="Forecast" stroke="var(--accent)" strokeWidth={2} dot={false} type="monotone" />
-            <LineChart.Line
-              {...draw}
-              dataKey="settled"
-              name="Settled"
-              stroke="none"
-              dot={{ r: 2, fill: "var(--color-foreground)", stroke: "none" }}
-              activeDot={{ r: 4, fill: "var(--color-foreground)", stroke: "none" }}
-              type="linear"
-            />
-            <LineChart.Tooltip
-              content={({ active, payload }) => {
-                if (!active || !payload?.length) return null;
-                const row = payload[0]?.payload as (typeof rows)[number];
-                return (
-                  <ChartTooltip>
-                    <ChartTooltip.Header>{shortDateUTC(row.d)}</ChartTooltip.Header>
-                    <ChartTooltip.Item>
-                      <ChartTooltip.Indicator color="var(--accent)" />
-                      <ChartTooltip.Label>Forecast</ChartTooltip.Label>
-                      <ChartTooltip.Value>{temperature.temp(row.forecastF, 1, true)}</ChartTooltip.Value>
-                    </ChartTooltip.Item>
-                    <ChartTooltip.Item>
-                      <ChartTooltip.Indicator color="var(--color-foreground)" />
-                      <ChartTooltip.Label>Settled</ChartTooltip.Label>
-                      <ChartTooltip.Value>{temperature.temp(row.settledF, 1, true)}</ChartTooltip.Value>
-                    </ChartTooltip.Item>
-                    <ChartTooltip.Item>
-                      <ChartTooltip.Label>Miss</ChartTooltip.Label>
-                      <ChartTooltip.Value>{signed(temperature.diff(row.forecastF - row.settledF, 1, true))}</ChartTooltip.Value>
-                    </ChartTooltip.Item>
-                  </ChartTooltip>
-                );
-              }}
-            />
-          </LineChart>
-        </div>
-      </Widget.Content>
-    </Widget>
+        <div
+          {...scrub}
+          aria-label="Size of the miss"
+          aria-valuetext={`${bin.days.toLocaleString()} forecasts ${meaning}, ${share}`}
+          className="absolute touch-pan-y rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--focus)]"
+          style={PLOT}
+        />
+      </div>
+    </div>
   );
 }
 
-function CityTable({ data }: { data: NonNullable<ReturnType<typeof useTrackRecord>["data"]> }) {
+function CityTable({ data }: { data: TrackRecordData }) {
   const temperature = useTemperature();
   const diff = (df: number) => temperature.diff(df);
   const most = Math.max(...data.cities.map((c) => c.n));

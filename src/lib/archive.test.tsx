@@ -53,7 +53,7 @@ describe("archived site", () => {
 
     expect(screen.getByText("fresh fresh")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("note")).toHaveTextContent("WeatherEdge has ended.");
+    expect(screen.getByRole("note")).toHaveTextContent("Final snapshot, December 13, 2026.");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
