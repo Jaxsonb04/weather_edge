@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
-export type Route = "overview" | "methodology" | "lab";
+export type Route = "story" | "overview" | "methodology" | "lab";
 export const ROUTES: { id: Route; label: string; icon: string }[] = [
+  { id: "story", label: "Story", icon: "solar:notebook-linear" },
   { id: "overview", label: "Overview", icon: "solar:widget-5-linear" },
   { id: "methodology", label: "Methodology", icon: "solar:graph-up-linear" },
   { id: "lab", label: "Strategy Lab", icon: "solar:test-tube-linear" },
@@ -9,7 +10,7 @@ export const ROUTES: { id: Route; label: string; icon: string }[] = [
 
 function parse(): { route: Route; sub: string | null } {
   const segs = window.location.hash.replace(/^#\/?/, "").split(/[?#]/)[0].split("/");
-  const route = (ROUTES.some((r) => r.id === segs[0]) ? segs[0] : "overview") as Route;
+  const route = (ROUTES.some((r) => r.id === segs[0]) ? segs[0] : "story") as Route;
   return { route, sub: segs[1] || null };
 }
 

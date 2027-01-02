@@ -34,11 +34,18 @@
 @import "@heroui/styles/variants";
 
 @font-face {
-  font-family: "Inter Variable";
+  font-family: "Bricolage Grotesque Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Instrument Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2") format("woff2-variations");
 }
 
 /* Drive the `dark:` variant from an explicit .dark class so the theme toggle
@@ -46,12 +53,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
-   THEME: "Strip chart"
-   The look of a recording instrument. Light mode is the pale sage paper of a
-   chart recorder; dark mode is the pine-black of an instrument bay. Every
-   neutral carries that green tint on purpose. One copper pen (the accent) does
-   the writing. A second petrol pen is the market in model-vs-market charts.
-   Status hues sit well apart from the copper: carmine 20, ochre 92, spruce 155.
+   THEME: "Late afternoon"
+   Soft and warm throughout. Light mode is cream paper; dark mode is a warm
+   charcoal, never black. Terracotta (the accent) draws my forecast and a muted
+   teal draws the market. Status hues keep the same low chroma.
    Retinting is still one token: --accent drives buttons, soft chips, the
    Segment indicator, focus and every chart series that names it. This build
    has no --chart-1..5: the Pro chart sheets here never read them.
@@ -61,63 +66,64 @@
    Contrast figures below were measured with an oklch -> sRGB -> WCAG script.
 --------------------------------------------------------------------------- */
 :root {
-  /* Canvas and surfaces: recorder paper, with near-white panels laid on it. */
-  --background: oklch(0.972 0.009 132);
-  --foreground: oklch(0.235 0.022 165);
-  --surface: oklch(0.995 0.003 125);
-  --surface-secondary: oklch(0.956 0.011 132);
-  --surface-tertiary: oklch(0.936 0.013 134);
-  --overlay: oklch(0.995 0.003 125);
-  --default: oklch(0.938 0.013 134);
+  /* Canvas and surfaces. */
+  --background: oklch(0.966 0.011 80);
+  --foreground: oklch(0.29 0.022 45);
+  --surface: oklch(0.992 0.005 84);
+  --surface-secondary: oklch(0.95 0.013 78);
+  --surface-tertiary: oklch(0.93 0.016 76);
+  /* HeroUI mixes in 8% of the text colour, which reads grey on cream. */
+  --surface-hover: var(--surface-secondary);
+  --overlay: oklch(0.992 0.005 84);
+  --default: oklch(0.932 0.016 76);
   --default-foreground: var(--foreground);
-  --segment: oklch(0.995 0.003 125);
+  --segment: oklch(0.992 0.005 84);
   --segment-foreground: var(--foreground);
-  --border: oklch(0.885 0.015 135);
-  --separator: oklch(0.905 0.012 135);
+  --border: oklch(0.885 0.018 74);
+  --separator: oklch(0.91 0.015 76);
   --field-background: var(--surface);
   --field-foreground: var(--foreground);
 
-  /* Copper pen. White on it reads 5.01:1, so filled buttons stay AA. */
-  --accent: oklch(0.555 0.135 48);
-  --accent-foreground: oklch(1 0 0);
-  /* Accent as small text on light canvases: 6.22:1 on --surface-tertiary. */
-  --accent-text: oklch(0.46 0.118 47);
-  /* Focus ring: the accent clears the 3:1 non-text floor on every canvas
-     (4.17:1 on --surface-tertiary, the worst case). */
-  --focus: var(--accent);
+  /* Accent: filled buttons and my forecast. */
+  --accent: oklch(0.57 0.115 42);
+  --accent-foreground: oklch(0.99 0.008 80);
+  /* Accent as small text. */
+  --accent-text: oklch(0.49 0.11 40);
+  /* Focus ring. */
+  --focus: var(--accent-text);
 
-  /* Secondary text: 6.08:1 on --surface-secondary, 6.80:1 on --surface. */
-  --muted: oklch(0.465 0.022 160);
+  /* Secondary text. */
+  --muted: oklch(0.475 0.022 55);
 
   /* STATUS colours, LIGHT canvas. HeroUI's light defaults are display tints
      (1.8-3.6:1 as text), but every P&L figure, ROI and warning on this site is
-     status-coloured TEXT, so they are cut dark: 5.66-6.10:1 on
-     --surface-secondary. Bright display values return in .dark. */
-  --success: oklch(0.455 0.105 155);
-  --warning: oklch(0.485 0.095 92);
-  --danger: oklch(0.5 0.175 20);
+     status-coloured TEXT, so they are cut dark: 5.19:1 or better on
+     --surface-tertiary. Bright display values return in .dark. */
+  --success: oklch(0.465 0.075 150);
+  --warning: oklch(0.49 0.09 70);
+  --danger: oklch(0.5 0.135 25);
   /* A dark fill needs light text: HeroUI pairs these tokens with --eclipse,
      which was only legible while the fills were bright. */
   --success-foreground: var(--snow);
   --warning-foreground: var(--snow);
 
-  /* SERIES palette for comparison charts (model vs market). The petrol pen sits
-     apart from the copper in hue and lightness; 6.97:1 as a mark on the canvas. */
+  /* SERIES palette for comparison charts (model vs market). The teal sits
+     apart from the terracotta in hue; 4.60:1 as a mark at worst. */
   --series-model: var(--accent);
-  --series-market: oklch(0.44 0.07 210);
+  --series-market: oklch(0.55 0.065 200);
 
   /* THERMAL ramp, cool -> warm -> hot (no green/cyan). It colours only large
-     temperature figures (3:1 large-text floor; 3.69:1 at worst on the canvas)
+     temperature figures (3:1 large-text floor; 4.28:1 at worst)
      and small data marks; gradients interpolate in oklab so the midpoint is a
      muted neutral. */
-  --temp-cold: oklch(0.56 0.1 232);
-  --temp-mild: oklch(0.57 0.025 140);
-  --temp-warm: oklch(0.6 0.115 82);
-  --temp-hot: oklch(0.56 0.185 33);
+  --temp-cold: oklch(0.54 0.08 238);
+  --temp-mild: oklch(0.54 0.055 155);
+  --temp-warm: oklch(0.58 0.105 70);
+  --temp-hot: oklch(0.55 0.15 34);
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  /* One family: the old display face is retired; `font-display` maps to Inter. */
-  --font-display: var(--font-sans);
+  /* Instrument Sans reads; Bricolage Grotesque speaks (headings, big figures). */
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-sans);
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* Motion vocabulary for everything this app adds (HeroUI parts keep their own). */
@@ -128,42 +134,42 @@
 }
 
 .dark {
-  --background: oklch(0.178 0.013 168);
-  --foreground: oklch(0.95 0.009 115);
-  --surface: oklch(0.215 0.014 168);
-  --surface-secondary: oklch(0.247 0.015 168);
-  --surface-tertiary: oklch(0.277 0.016 168);
-  --overlay: oklch(0.235 0.015 168);
-  --default: oklch(0.277 0.016 168);
+  --background: oklch(0.24 0.011 50);
+  --foreground: oklch(0.945 0.012 80);
+  --surface: oklch(0.28 0.013 50);
+  --surface-secondary: oklch(0.31 0.014 50);
+  --surface-tertiary: oklch(0.34 0.015 50);
+  --overlay: oklch(0.305 0.014 50);
+  --default: oklch(0.34 0.015 50);
   --default-foreground: var(--foreground);
-  --segment: oklch(0.355 0.018 168);
+  --segment: oklch(0.43 0.018 52);
   --segment-foreground: var(--foreground);
-  --border: oklch(0.325 0.017 168);
-  --separator: oklch(0.29 0.015 168);
-  --field-background: oklch(0.247 0.015 168);
+  --border: oklch(0.385 0.016 50);
+  --separator: oklch(0.345 0.014 50);
+  --field-background: oklch(0.31 0.014 50);
   --field-foreground: var(--foreground);
 
-  /* Copper for the dark canvas: 8.04:1 on --surface; dark ink text on it. */
-  --accent: oklch(0.765 0.115 58);
-  --accent-foreground: oklch(0.2 0.03 50);
+  /* Accent for the dark canvas; dark ink text on it. */
+  --accent: oklch(0.78 0.1 50);
+  --accent-foreground: oklch(0.25 0.03 45);
   --accent-text: var(--accent);
   --focus: var(--accent);
 
-  --muted: oklch(0.74 0.02 140);
+  --muted: oklch(0.78 0.018 70);
 
-  /* Bright display tints: 5.09:1 (danger on --surface-tertiary) or better. */
-  --success: oklch(0.75 0.15 152);
+  /* Lighter status tints for the dark canvas. */
+  --success: oklch(0.79 0.085 150);
   --success-foreground: var(--eclipse);
-  --warning: oklch(0.82 0.125 95);
+  --warning: oklch(0.84 0.09 84);
   --warning-foreground: var(--eclipse);
-  --danger: oklch(0.7 0.165 22);
+  --danger: oklch(0.755 0.11 26);
 
-  --series-market: oklch(0.76 0.075 210);
+  --series-market: oklch(0.78 0.06 198);
 
-  --temp-cold: oklch(0.72 0.09 232);
-  --temp-mild: oklch(0.72 0.025 140);
-  --temp-warm: oklch(0.8 0.125 82);
-  --temp-hot: oklch(0.7 0.17 33);
+  --temp-cold: oklch(0.77 0.07 238);
+  --temp-mild: oklch(0.79 0.055 155);
+  --temp-warm: oklch(0.83 0.095 76);
+  --temp-hot: oklch(0.755 0.12 34);
 
   /* HeroUI's dark --surface-shadow is transparent, which leaves panels with no
      edge on this canvas; one inset hairline gives every surface the same edge. */
@@ -199,12 +205,16 @@
     @apply bg-background text-foreground antialiased;
     margin: 0;
     font-family: var(--font-sans);
-    /* Inter: single-storey a off, open digits, tabular figures by default. */
-    font-feature-settings: "cv11", "ss01", "tnum";
   }
   /* Tabular numerals wherever numbers carry meaning. */
-  .tnum {
+  .tnum,
+  table,
+  .recharts-text {
     font-variant-numeric: tabular-nums;
+  }
+  /* Headings and large figures wear the display face. */
+  :where(h1, h2, h3, .text-2xl, .text-3xl, .text-4xl, .text-5xl) {
+    font-family: var(--font-display);
   }
   .font-display {
     font-family: var(--font-display);
@@ -243,6 +253,12 @@
 .fade-in {
   animation: fade-in 220ms var(--ease-enter) both;
 }
+/* A chart line drawn once, left to right. */
+@keyframes line-draw {
+  from { clip-path: inset(-8px 100% -8px -8px); }
+  to { clip-path: inset(-8px); }
+}
+.line-draw { animation: line-draw var(--duration-settle) var(--ease-enter) both; }
 
 /* Scroll reveal, toggled by an IntersectionObserver (see Reveal.tsx). */
 .reveal {
@@ -361,6 +377,7 @@
 .mobile-menu-container[data-entering] .mobile-menu-item:nth-child(1) { animation-delay: 30ms; }
 .mobile-menu-container[data-entering] .mobile-menu-item:nth-child(2) { animation-delay: 60ms; }
 .mobile-menu-container[data-entering] .mobile-menu-item:nth-child(3) { animation-delay: 90ms; }
+.mobile-menu-container[data-entering] .mobile-menu-item:nth-child(4) { animation-delay: 120ms; }
 @keyframes menu-panel-in {
   from { opacity: 0; transform: translateY(-12px) scale(0.985); }
   to { opacity: 1; transform: none; }
@@ -375,6 +392,56 @@
 }
 @media (min-width: 640px) {
   .mobile-menu-container { padding: 20px 32px; }
+}
+
+/* One marker that slides to the chosen item (React Aria's SharedElement, the
+   part behind HeroUI's Segment): the nav underline and the city grid's ring. */
+.slide-marker {
+  pointer-events: none;
+  position: absolute;
+  transition: translate 380ms var(--ease-enter), width 380ms var(--ease-enter);
+}
+
+/* A city's season, drawn when its card is pointed at, focused or chosen. Touch
+   screens have no hover, so there it is always drawn. */
+.season-line { opacity: 0; transition: opacity 160ms ease-out; }
+.season-line path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 450ms var(--ease-enter);
+}
+.city-card:is(:hover, :focus-visible, [aria-pressed="true"]) .season-line { opacity: 1; }
+.city-card:is(:hover, :focus-visible, [aria-pressed="true"]) .season-line path { stroke-dashoffset: 0; }
+@media (hover: none) {
+  .season-line { opacity: 1; }
+  .season-line path { stroke-dashoffset: 0; }
+}
+
+/* Scrubbing the error histogram: the pointed-at bar stays, the rest step back. */
+.histogram .recharts-bar-rectangle { transition: opacity 160ms ease-out; }
+.histogram[data-active] .recharts-bar-rectangle:not([data-on]) { opacity: 0.35; }
+
+/* Two measurements on one scale. Pointing at one quiets the other and fills in
+   the distance between them. */
+.compare-row :is(.meter__fill, .meter__output) { transition: opacity 180ms ease-out, color 180ms ease-out; }
+.compare-gap { opacity: 0; transition: opacity 180ms ease-out; }
+@media (hover: hover) {
+  /* The bar steps back; the figures only soften, so they stay readable. */
+  .compare:has(.compare-row:hover) .compare-row:not(:hover) .meter__fill { opacity: 0.4; }
+  .compare:has(.compare-row:hover) .compare-row:not(:hover) .meter__output { color: var(--muted); }
+  .compare:hover .compare-gap { opacity: 1; }
+}
+.reveal .meter__fill {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-settle) var(--ease-enter) 120ms, opacity 180ms ease-out;
+}
+.reveal.is-in .meter__fill { transform: none; }
+
+/* An arrow leans the way it goes. */
+.nudge { transition: translate 180ms var(--ease-enter); }
+@media (hover: hover) {
+  .button:hover .nudge { translate: 3px 0; }
 }
 
 /* Disclosure chevrons rotate with their native <details> state. */
@@ -409,9 +476,14 @@ details[open] > :not(summary) { animation: fade-in 220ms var(--ease-enter) both;
   }
   .dial-needle,
   .menu-mark > span,
+  .slide-marker,
+  .nudge,
+  .season-line path,
+  .reveal .meter__fill,
   .disclosure-chevron {
     transition: none;
   }
+  .reveal .meter__fill { transform: none; }
   .bar-grow,
   details[open] > :not(summary) {
     animation: none;
@@ -441,6 +513,14 @@ details[open] > :not(summary) { animation: fade-in 220ms var(--ease-enter) both;
    laptop. Layered so a component's own one-off utilities still win. */
 @layer components {
   .tabs__tab { white-space: nowrap; }
+  /* Widget.Header ships 32px tall for one line of text. Every header here stacks
+     a title over its description, so it needs room above and below. */
+  .widget__header { padding-block: 0.625rem; }
+  /* Panels line up with the page edge, like everything above the tabs. */
+  .tabs .tabs__panel { padding-inline: 0; }
+  /* The secondary table's pinned cells assume the page behind them; every one here
+     sits on a surface. Doubled to beat the grid's own sheet, which loads later. */
+  .table-root--secondary.table-root--secondary [data-pinned].table__cell { background-color: var(--surface); }
   @media (max-width: 767px) {
     .button,
     .select__trigger,

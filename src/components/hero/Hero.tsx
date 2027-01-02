@@ -43,7 +43,7 @@ export function Hero({ targets, cities, selectedCity, activeCity, onSelectCity }
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <LinkButton href="#/lab" external={false} variant="primary">
-              Open the Strategy Lab <Icon icon="solar:arrow-right-linear" aria-hidden="true" />
+              Open the Strategy Lab <Icon icon="solar:arrow-right-linear" className="nudge" aria-hidden="true" />
             </LinkButton>
             <LinkButton href="#/methodology" external={false} variant="tertiary">
               How it works

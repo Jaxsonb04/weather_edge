@@ -108,7 +108,7 @@ export function OverviewBelowFold({ data, citiesData, citiesError, selected, onS
             <InfoTip label="city coverage">
               Every market settles on its own NWS Climatological Report and runs the same multi-model EMOS forecast.
               On a settlement day the high is updated with the observed high so far; the tile then also shows the
-              original EMOS issue. San Francisco is the flagship, with full market detail.
+              original EMOS issue. The small line is the city's settled highs over the season, averaged by week. San Francisco is the flagship, with full market detail.
             </InfoTip>
           }
         />

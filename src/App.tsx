@@ -12,6 +12,9 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 const OverviewView = lazy(() =>
   import("./components/views/OverviewView").then((module) => ({ default: module.OverviewView })),
 );
+const StoryView = lazy(() =>
+  import("./components/views/StoryView").then((module) => ({ default: module.StoryView })),
+);
 const MethodologyView = lazy(() => import("./components/views/MethodologyView"));
 const StrategyLabView = lazy(() => import("./components/views/StrategyLabView"));
 const CommandPalette = lazy(() =>
@@ -126,7 +129,7 @@ export default function App() {
         repoUrl={REPO}
         liveUrl={LIVE}
       />
-      <PublicationStatusBanner />
+      {route !== "story" && <PublicationStatusBanner />}
       {cmdMounted && (
         <Suspense fallback={null}>
           <CommandPalette
@@ -150,10 +153,16 @@ export default function App() {
       >
         {/* Keyed by route so each view replays one short CSS entrance, and by
             data arrival so content rises over its skeleton instead of snapping.
-            The Lab loads its own data and must not remount. CSS, not a frame
+            The Story and the Lab load their own data and must not remount. CSS, not a frame
             callback, so a backgrounded tab still settles visible. */}
-        <div key={route === "lab" ? route : `${route}-${data ? "ready" : "loading"}`} className="route-enter">
-        {route === "lab" ? (
+        <div key={route === "lab" || route === "story" ? route : `${route}-${data ? "ready" : "loading"}`} className="route-enter">
+        {route === "story" ? (
+          <ErrorBoundary key={route}>
+            <Suspense fallback={<ViewLoader />}>
+              <StoryView />
+            </Suspense>
+          </ErrorBoundary>
+        ) : route === "lab" ? (
           <ErrorBoundary key={route} title="Couldn't load Strategy Lab">
             <Suspense fallback={<ViewLoader />}>
               <StrategyLabView />

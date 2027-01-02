@@ -57,6 +57,17 @@ Required design workflow:
   "Kalshi"; say "prediction market".
 - Keep the WeatherEdge visual direction: an operational meteorological
   instrument for a student quant weather project, not a marketing landing page.
+- Story (`StoryView.tsx`) is the front page: what worked, what broke, the final
+  roadblock and why it is hard to scale. Its figures live in `src/lib/story.ts`.
+- Palette: cream paper in light, warm charcoal in dark, terracotta accent, teal
+  for the market. Change tokens in `src/index.css`, not single elements.
+- Type: Bricolage Grotesque for headings and large figures, Instrument Sans for
+  everything else. Numbers that line up or change are tabular.
+- Motion answers the pointer and shows real data: charts are read with
+  `useScrub` (mouse, touch and arrow keys) into a fixed readout, and a selection
+  slides with `SharedElement`. Animate only transform, opacity and a line's
+  draw, never loop, keep every figure reachable without hover, and honour
+  reduced motion. No maps, glass, glow, gradients or cursor effects.
 - Verify desktop and real mobile layouts with browser screenshots, then verify
   behavior by driving the page and reading DOM state back.
 
