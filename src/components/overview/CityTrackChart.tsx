@@ -1,17 +1,16 @@
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { LineChart } from "@heroui-pro/react/line-chart";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Widget } from "@heroui-pro/react/widget";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { round1, shortDateUTC } from "../../lib/data";
 import { biasWording, LEAD_WORD, type Lead, type TrackRecord } from "../../lib/trackRecord";
 import { useTemperature } from "../../lib/units";
-import { useChartDraw } from "../../lib/useChartDraw";
+import { monotonePath, resample } from "../../lib/linePath";
 import { useScrub } from "../../lib/useScrub";
 import { AnimatedNumber } from "../ui/AnimatedNumber";
 import { CitySelect } from "./CitySelect";
 import "../../styles/pro-track-record.css";
 
-interface Row extends Record<string, string | number> {
+interface Row {
   d: string;
   forecastF: number;
   settledF: number;
@@ -19,8 +18,7 @@ interface Row extends Record<string, string | number> {
   settled: number;
 }
 
-/** The plot's place inside the chart box. The axes are given these sizes, so the
-    crosshair layer can sit exactly over the plot without measuring it. */
+/** The plot's place inside the chart box, shared by the drawing and the crosshair. */
 const PLOT = { left: 40, right: 10, top: 8, bottom: 28 };
 
 /** One city's season: the forecast as a line, the settled high as dots. Pointing
@@ -140,7 +138,9 @@ export function CityTrackChart({
   );
 }
 
-/** The chart itself. Scrubbing never re-renders it. */
+/** The chart itself, drawn as plain SVG: it is on the landing page, and Recharts
+    would add about 90 KiB to the first download. The plot stretches with the
+    page; strokes keep their width. Scrubbing never re-renders it. */
 const SeasonChart = memo(function SeasonChart({
   rows,
   ticks,
@@ -150,26 +150,70 @@ const SeasonChart = memo(function SeasonChart({
   ticks: number[];
   subject: string;
 }) {
-  const draw = useChartDraw(subject);
+  const reduce = useReducedMotion();
+  const line = useRef<SVGPathElement>(null);
+  /** The heights on screen now, part-way through a morph or not. */
+  const shown = useRef<number[] | null>(null);
+  const top = ticks[ticks.length - 1];
+  const span = top - ticks[0];
+  const heights = useMemo(() => rows.map((r) => ((top - r.forecast) / span) * 1000), [rows, top, span]);
+  const at = (i: number) => (rows.length > 1 ? i / (rows.length - 1) : 0);
+
+  // A new city's line grows out of the old one, whatever their lengths.
+  useLayoutEffect(() => {
+    const draw = (values: number[]) => {
+      shown.current = values;
+      line.current?.setAttribute("d", monotonePath(values));
+    };
+    if (reduce || !shown.current?.length || !heights.length) {
+      draw(heights);
+      return;
+    }
+    const from = resample(shown.current, heights.length);
+    draw(from);
+    const morph = animate(0, 1, {
+      duration: 0.4,
+      ease: [0.165, 0.84, 0.44, 1],
+      onUpdate: (p) => draw(heights.map((to, i) => from[i] + (to - from[i]) * p)),
+    });
+    return () => morph.stop();
+  }, [heights, reduce]);
+
+  // Day labels count back from the last day; every other one needs a wide card.
+  const every = Math.max(1, Math.ceil(rows.length / 12));
+  const labels = rows.map((_, i) => rows.length - 1 - i).filter((i) => (rows.length - 1 - i) % every === 0);
+
   return (
-    <LineChart data={rows} height={300} margin={{ top: PLOT.top, right: PLOT.right, bottom: 0, left: 0 }}>
-      <LineChart.Grid vertical={false} />
-      <LineChart.XAxis dataKey="d" height={PLOT.bottom} tickMargin={8} minTickGap={28} tickFormatter={(v: string) => shortDateUTC(v)} />
-      <LineChart.YAxis width={PLOT.left} domain={[ticks[0], ticks[ticks.length - 1]]} ticks={ticks} tickFormatter={(v: number) => `${v}°`} />
-      <LineChart.Line {...draw} dataKey="forecast" name="Forecast" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={false} type="monotone" />
-      {/* Keyed so a new city's dots fade in while the line moves to meet them. */}
-      <LineChart.Line
-        key={subject}
-        className="fade-in"
-        isAnimationActive={false}
-        dataKey="settled"
-        name="Settled"
-        stroke="none"
-        dot={{ r: 2, fill: "var(--color-foreground)", stroke: "none" }}
-        activeDot={false}
-        type="linear"
-      />
-    </LineChart>
+    <div className="@container relative h-[300px] text-[0.6875rem] leading-none text-muted">
+      <div className="absolute" style={PLOT}>
+        {ticks.map((tick) => (
+          <div key={tick} className="absolute inset-x-0 border-t border-separator" style={{ top: percent((top - tick) / span) }}>
+            <span className="tnum absolute right-full -translate-y-1/2 pr-2">{tick}°</span>
+          </div>
+        ))}
+        {labels.map((i, n) => (
+          <span
+            key={rows[i].d}
+            className={`absolute top-full -translate-x-1/2 whitespace-nowrap pt-2.5 ${n % 2 ? "hidden @2xl:block" : ""}`}
+            style={{ left: percent(at(i)) }}
+          >
+            {shortDateUTC(rows[i].d)}
+          </span>
+        ))}
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path ref={line} className="line-draw" stroke="var(--accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          {/* Keyed so a new city's dots fade in while the line moves to meet them. */}
+          <path
+            key={subject}
+            className="fade-in"
+            stroke="var(--color-foreground)"
+            strokeWidth={4}
+            vectorEffect="non-scaling-stroke"
+            d={rows.map((r, i) => `M${(at(i) * 1000).toFixed(1)} ${(((top - r.settled) / span) * 1000).toFixed(1)}h.01`).join("")}
+          />
+        </svg>
+      </div>
+    </div>
   );
 });
 

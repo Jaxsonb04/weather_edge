@@ -253,6 +253,12 @@
 .fade-in {
   animation: fade-in 220ms var(--ease-enter) both;
 }
+/* A chart line drawn once, left to right. */
+@keyframes line-draw {
+  from { clip-path: inset(-8px 100% -8px -8px); }
+  to { clip-path: inset(-8px); }
+}
+.line-draw { animation: line-draw var(--duration-settle) var(--ease-enter) both; }
 
 /* Scroll reveal, toggled by an IntersectionObserver (see Reveal.tsx). */
 .reveal {

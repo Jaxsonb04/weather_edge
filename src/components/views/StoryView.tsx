@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { Card } from "@heroui/react/card";
 import { Chip } from "@heroui/react/chip";
 import { Skeleton } from "@heroui/react/skeleton";
-import { KPI } from "@heroui-pro/react/kpi";
 import { KPIGroup } from "@heroui-pro/react/kpi-group";
 import { Timeline } from "@heroui-pro/react/timeline";
 import { Icon } from "@iconify/react/offline";
@@ -74,6 +73,20 @@ function Finding({ id, title, sub, children, note }: { id: string; title: string
   );
 }
 
+/** HeroUI's KPI tile by its own classes: the component also imports Recharts for
+    a sparkline this page never shows, about 90 KiB on the landing page. */
+function Tile({ title, aside, className, children }: { title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
+  return (
+    <Card data-slot="kpi" className={`kpi min-w-0 bg-surface ${className ?? ""}`}>
+      <div className="kpi__header flex-wrap justify-between gap-x-4">
+        <p className={`kpi__title ${aside ? "" : "text-xs"}`}>{title}</p>
+        {aside}
+      </div>
+      {children}
+    </Card>
+  );
+}
+
 /** The front page: what I built, what worked, what broke and why it stopped. */
 export function StoryView() {
   const temperature = useTemperature();
@@ -134,11 +147,11 @@ export function StoryView() {
           <SectionHeading id="achievements" title="Achievements" sub="What worked, running unattended on AWS with a market scan every 5 minutes" />
           <Reveal>
             <KPIGroup className="grid grid-cols-2 gap-px bg-separator sm:grid-cols-3">
-              <KPI className="col-span-2 min-w-0 bg-surface p-5 sm:row-span-2 sm:p-6">
-                <KPI.Header className="flex-wrap justify-between gap-x-4">
-                  <KPI.Title>Closer than the Weather Service</KPI.Title>
-                  <p className="text-xs text-muted">Same {VS_NWS_BLEND.stationDays.toLocaleString()} station-days</p>
-                </KPI.Header>
+              <Tile
+                className="col-span-2 p-5 sm:row-span-2 sm:p-6"
+                title="Closer than the Weather Service"
+                aside={<p className="text-xs text-muted">Same {VS_NWS_BLEND.stationDays.toLocaleString()} station-days</p>}
+              >
                 <div className="flex flex-1 flex-col justify-center">
                   <Comparison
                     rows={[
@@ -153,15 +166,14 @@ export function StoryView() {
                     ]}
                   />
                 </div>
-              </KPI>
+              </Tile>
               {achievements.map((item) => (
-                <KPI key={item.title} className="min-w-0 bg-surface last:col-span-2 sm:p-5 sm:last:col-span-1">
-                  <KPI.Header><KPI.Title className="text-xs">{item.title}</KPI.Title></KPI.Header>
-                  <KPI.Content className="content-start items-start">
+                <Tile key={item.title} title={item.title} className="last:col-span-2 sm:p-5 sm:last:col-span-1">
+                  <div className="kpi__content content-start items-start">
                     <span className="tnum text-3xl font-semibold leading-tight tracking-tight">{item.value ?? "—"}</span>
                     <p className="mt-1 text-xs leading-relaxed text-muted [grid-column:1/-1]">{item.hint}</p>
-                  </KPI.Content>
-                </KPI>
+                  </div>
+                </Tile>
               ))}
             </KPIGroup>
           </Reveal>
